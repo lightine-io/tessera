@@ -122,7 +122,7 @@ A type stands for a kind of demand or a different path across the board, so the 
 
 **Class of service**: Expedite, Fixed Date, Standard, Intangible.
 
-**Goal** (one value; empty for process work): Next release, Later.
+**Goal** (one value, on every triaged card): Next release, Later. "Next release" means the work is done now; "Later" means not yet. Process work has a Goal too.
 
 **Due Date**: only on Fixed Date cards.
 
