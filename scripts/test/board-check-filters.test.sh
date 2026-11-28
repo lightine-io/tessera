@@ -30,8 +30,8 @@ expect "empty Type" "$(missing Type)" "T-2 "
 expect "empty Platform" "$(missing Platform)" "T-1 "
 # A field the card does not list at all counts as empty.
 expect "absent class of service" "$(missing 'Class of service')" "T-2 "
-# Goal: only product cards (a Service) in Options or Next. T-2 is in Staging, T-3 is process work.
-expect "Goal on product cards" "$(printf '%s' "$cards" | jq -r -f "$here/../board-missing-goal.jq" | tr '\n' ' ')" "T-1 "
+# Goal: every triaged card, process work included.
+expect "Goal on every card" "$(printf '%s' "$cards" | jq -r -f "$here/../board-missing-goal.jq" | tr '\n' ' ')" "T-1 T-2 T-3 "
 # Outcome: the block must be the first thing in the description.
 expect "Outcome block" "$(printf '%s' "$cards" | jq -r -f "$here/../board-missing-outcome.jq" | tr '\n' ' ')" "T-2 T-3 "
 # A multi-value field with an empty list is empty; a card with no fields at all lacks every field.
@@ -39,7 +39,7 @@ more='[{"idReadable":"T-4","customFields":[{"name":"Platform","value":[]}]},{"id
  {"idReadable":"T-6","description":"\n> **Outcome**","customFields":[
    {"name":"Stage","value":{"name":"Next"}},{"name":"Service","value":{"name":"SDK"}},{"name":"Goal","value":null}]}]'
 expect "empty list and no fields" "$(printf '%s' "$more" | jq -r --arg f Platform -f "$here/../board-missing-field.jq" | tr '\n' ' ')" "T-4 T-5 T-6 "
-expect "Goal in Next" "$(printf '%s' "$more" | jq -r -f "$here/../board-missing-goal.jq" | tr '\n' ' ')" "T-6 "
+expect "Goal absent or empty" "$(printf '%s' "$more" | jq -r -f "$here/../board-missing-goal.jq" | tr '\n' ' ')" "T-4 T-5 T-6 "
 # A blank line before the block, or no description, is not an Outcome block.
 expect "Outcome not first" "$(printf '%s' "$more" | jq -r -f "$here/../board-missing-outcome.jq" | tr '\n' ' ')" "T-4 T-5 T-6 "
 # Method: required on product cards (a Service). Area: required except on an epic.

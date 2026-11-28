@@ -7,8 +7,8 @@
  *
  * It refuses two moves:
  *  1. Out of New (to anything but Rejected) while Type, Platform or class of service is
- *     empty, while a product card (one with a Service) has no Goal or no Method, or while
- *     a card that is not an epic has no Area.
+ *     empty, while the card has no Goal, while a product card (one with a Service) has no
+ *     Method, or while a card that is not an epic has no Area.
  *  2. Into Review, or into Test, Staging or Done from a stage before Review, while the
  *     description does not start with the Outcome block.
  * A refused move is rolled back and the message is shown to whoever made it. The board
@@ -37,8 +37,8 @@ exports.rule = entities.Issue.onChange({
       workflow.check(fields.Type, 'Set Type before the card leaves New.');
       workflow.check(fields.Platform, 'Set Platform before the card leaves New.');
       workflow.check(fields.ClassOfService, 'Set Class of service before the card leaves New.');
-      workflow.check(!fields.Service || fields.Goal,
-        'A product card (it has a Service) needs a Goal before it leaves New.');
+      workflow.check(fields.Goal,
+        'Set Goal (Next release or Later) before the card leaves New.');
       workflow.check(!fields.Service || fields.Method,
         'A product card needs a Method (MRZ, Chip or Shared) before it leaves New.');
       workflow.check(fields.Area || (fields.Type && fields.Type.name === 'Epic'),

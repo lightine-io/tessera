@@ -109,7 +109,7 @@ jobs:
           for field in Type Platform "Class of service"; do
             report "No $field on a triaged card" "$(printf '%s' "$open" | jq -r --arg f "$field" -f scripts/board-missing-field.jq 2>/dev/null)"
           done
-          report "No Goal on a product card in Options or Next" "$(printf '%s' "$open" | jq -r -f scripts/board-missing-goal.jq 2>/dev/null)"
+          report "No Goal on a triaged card" "$(printf '%s' "$open" | jq -r -f scripts/board-missing-goal.jq 2>/dev/null)"
           report "No Method on a triaged product card" "$(printf '%s' "$open" | jq -r -f scripts/board-missing-method.jq 2>/dev/null)"
           report "No Area on a triaged card that is not an epic" "$(printf '%s' "$open" | jq -r -f scripts/board-missing-area.jq 2>/dev/null)"
           # Done cards from the day the gate started. Older cards are not counted.
