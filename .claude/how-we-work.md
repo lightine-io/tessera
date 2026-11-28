@@ -23,7 +23,7 @@ YouTrack project TES, board TES. GitHub shows the code and the pull requests; CI
 | Column | Holds | WIP limit | Leave when | Goes to |
 |---|---|---|---|---|
 | New | Anything, one raw line, untriaged | none | The owner triages it and the card is complete (see Triage) | Options or Rejected |
-| Options | Triaged, not promised. Field "Goal": 1.0 or Later | none | The owner pulls it into Next | Next or Rejected |
+| Options | Triaged, not promised. Field "Goal": Next release or Later | none | The owner pulls it into Next | Next or Rejected |
 | Next | Committed, in order. The entry to Next is the commitment point | 3 | A worker takes it | Develop |
 | Develop | In progress | 1 per worker | A pull request is open, its checklist is done and the card has its Outcome block (a Decision: recorded) | Review (a Decision: Done) |
 | Review | Pull request open | 2 | Required checks are green and it is merged | Test if labelled `device-qa`; else Staging if it ships to users; else Done |
@@ -69,7 +69,7 @@ A card leaves New complete, or it stays in New. The [triage skill](skills/triage
 3. Then Standard, from the top of Next.
 4. Intangible items are pulled when no Standard item is in Next, and at least one in every five items pulled into Develop is Intangible (count the last five pulls; expedite items and blockers do not count as pulls). This rule may put an Intangible item ahead of Standard.
 
-The owner fills Next from Options for the goal 1.0 first; items with the goal Later are pulled only when no 1.0 item is left in Options.
+The owner fills Next from Options for the goal Next release first; items with the goal Later are pulled only when no Next release item is left in Options. The goal keeps its name across releases; what a release aims at is written on its release card. A product card that enters Next or Develop gets the goal Next release; the board sets it (`.claude/youtrack/commit-goal.js`).
 
 Finish before starting. Pull only into a free Develop slot, except for the two cases marked "over the limit".
 
