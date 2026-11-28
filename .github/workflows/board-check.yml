@@ -2,7 +2,8 @@
 # the column limits (Next 3, Review 2, Test 2, Staging 8), the 14-day aging rule for Next,
 # Develop, Review and Test, and one health indicator, the share of merged pull requests
 # since the last release that are process work (the `no-changelog` label; target 30% or
-# less). It also lists triaged cards with an empty Type, Platform, class of service or Goal,
+# less). It also lists triaged cards with an empty Type, Platform, class of service, Goal,
+# Method or Area,
 # and Done cards with no Outcome block (the triage gate, TES-389). It prints the numbers
 # every Monday and fails when a limit, the aging rule or the required content is broken,
 # so GitHub notifies the owner.
@@ -109,6 +110,8 @@ jobs:
             report "No $field on a triaged card" "$(printf '%s' "$open" | jq -r --arg f "$field" -f scripts/board-missing-field.jq 2>/dev/null)"
           done
           report "No Goal on a product card in Options or Next" "$(printf '%s' "$open" | jq -r -f scripts/board-missing-goal.jq 2>/dev/null)"
+          report "No Method on a triaged product card" "$(printf '%s' "$open" | jq -r -f scripts/board-missing-method.jq 2>/dev/null)"
+          report "No Area on a triaged card that is not an epic" "$(printf '%s' "$open" | jq -r -f scripts/board-missing-area.jq 2>/dev/null)"
           # Done cards from the day the gate started. Older cards are not counted.
           done_cards=$(cards "project: TES Stage: Done resolved date: 2026-11-14 .. *")
           seen "Done cards since the gate started" "$done_cards"
