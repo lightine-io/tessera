@@ -154,6 +154,7 @@ Unclear cases:
 - What the user sees or does in a ready-made screen is UI, also when it shows camera state. What happens with no screen is Capture.
 - Needs a device or an image: Capture. Works on text or bytes alone: Core.
 - A test takes the Area of the code it tests; test infrastructure is CI.
+- A change to a check, a workflow or a repository setting is CI. A change to a rule people follow is Process.
 - A decision takes the Method and Area of what is decided.
 - A new kind of document or a new way to read gets a new Method value, decided by the owner.
 
