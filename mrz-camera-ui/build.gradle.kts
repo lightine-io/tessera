@@ -1,5 +1,6 @@
 plugins {
     id("tessera.android-library")
+    id("tessera.robolectric")
     id("tessera.public-api")
     // The Compose compiler (org.jetbrains.kotlin.plugin.compose), pinned to the Kotlin version. Under the
     // KMP-AGP library plugin there is no `buildFeatures.compose` flag (that belongs to the application /

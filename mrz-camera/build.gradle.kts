@@ -1,5 +1,6 @@
 plugins {
     id("tessera.android-library")
+    id("tessera.robolectric")
     id("tessera.public-api")
     id("tessera.kmp-publishing")
 }
