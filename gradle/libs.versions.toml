@@ -37,6 +37,14 @@ androidx-activity-compose = "1.13.0"
 # the Android counterpart of the other modules' pure-JVM host tests, but with an Android runtime so a
 # composable can actually be laid out and queried by semantics. Test-only. Latest stable.
 robolectric = "4.17"
+# The Android runtimes Robolectric runs the host tests against. Gradle resolves them ahead of the tests
+# (tessera.robolectric in build-logic), so Robolectric never downloads one at test time. API 34 is the SDK
+# every @Config(sdk = [34]) names; API 23 is the one Robolectric picks for a test class with no @Config sdk
+# (it falls back to minSdk 23; two emrtd-nfc classes today). They move with `robolectric`: each Robolectric
+# release names its own build of these jars (4.17: instrumentation i7, from its DefaultSdkProvider). After a
+# Robolectric bump a stale value fails the host tests with "Path is not a file: ...jar", never silently.
+robolectric-android-all-api34 = "14-robolectric-10818077-i7"
+robolectric-android-all-api23 = "6.0.1_r3-robolectric-r1-i7"
 # BouncyCastle lightweight API: the chip cryptography of emrtd-core on JVM and Android (ADR-031
 # point 2). `implementation` only, never `api`: its types stay out of the public API (CI checks the
 # ABI dumps). Licence: Bouncy Castle Licence (MIT). Latest stable, from Maven Central at write time.
@@ -85,6 +93,8 @@ androidx-compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4
 # rule launches — without it Robolectric cannot resolve the activity.
 androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "androidx-compose" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+robolectric-android-all-api34 = { module = "org.robolectric:android-all-instrumented", version.ref = "robolectric-android-all-api34" }
+robolectric-android-all-api23 = { module = "org.robolectric:android-all-instrumented", version.ref = "robolectric-android-all-api23" }
 bouncycastle-bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
 
 [plugins]

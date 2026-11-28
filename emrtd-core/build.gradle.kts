@@ -89,7 +89,12 @@ kotlin {
                 onlyIf { System.getProperty("os.name").startsWith("Mac") }
                 inputs.file(openSslScript)
                 inputs.property("tarball", openSslTarball)
-                outputs.dir(outDir)
+                // No declared output: the script's stamp decides whether to build (a no-op when the
+                // folder matches its inputs), so the task runs every time and costs a second when up
+                // to date. A declared output folder is what Gradle deletes as stale when it has no
+                // history for the task, as on every fresh CI runner: the restored CI cache was wiped
+                // and OpenSSL rebuilt each run ("Deleting stale output file", seen locally after
+                // removing the project's .gradle folder).
                 executable = "bash"
                 args(openSslScript.asFile.path, slice, outDir.get().asFile.path)
                 environment("TESSERA_OPENSSL_TARBALL", openSslTarball.get())

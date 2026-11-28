@@ -63,6 +63,8 @@ jobs:
   check:
     name: build & test · JVM
     runs-on: ubuntu-latest
+    # Time limit: median 2 min, p90 5; a hung run stops here instead of at GitHub's 6-hour default.
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -85,6 +87,8 @@ jobs:
   android-compile:
     name: build & test · Android
     runs-on: ubuntu-latest
+    # Time limit: median 1.6 min, p90 3.5; a hung run stops here instead of at GitHub's 6-hour default.
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -153,6 +157,8 @@ jobs:
   publish-smoke:
     name: publish · smoke (empty-module guard)
     runs-on: macos-26
+    # Time limit: median 6 min, p90 8; a hung macOS run stops here instead of at GitHub's 6-hour default.
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -227,6 +233,8 @@ jobs:
     # Apple targets can only be built on macOS (Kotlin/Native links against the Xcode toolchain);
     # a Linux runner cannot build them at all. macos-26 with the Xcode pinned in XCODE_VERSION, which Konan uses.
     runs-on: macos-26
+    # Time limit: median 17 min, p90 21; a hung macOS run stops here instead of at GitHub's 6-hour default.
+    timeout-minutes: 40
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -306,6 +314,8 @@ jobs:
   repo-rules:
     name: repo · rules
     runs-on: ubuntu-latest
+    # Time limit: the job takes about 20 s; a hung run stops here instead of at GitHub's 6-hour default.
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -391,6 +401,8 @@ jobs:
     name: docs · KB links
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    # Time limit: a slow or hung external site stops the job here instead of at GitHub's 6-hour default.
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
