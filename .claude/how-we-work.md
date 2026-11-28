@@ -69,7 +69,7 @@ A card leaves New complete, or it stays in New. The [triage skill](skills/triage
 3. Then Standard, from the top of Next.
 4. Intangible items are pulled when no Standard item is in Next, and at least one in every five items pulled into Develop is Intangible (count the last five pulls; expedite items and blockers do not count as pulls). This rule may put an Intangible item ahead of Standard.
 
-The owner fills Next from Options for the goal Next release first; items with the goal Later are pulled only when no Next release item is left in Options. The goal keeps its name across releases; what a release aims at is written on its release card.
+The owner fills Next from Options for the goal Next release first; items with the goal Later are pulled only when no Next release item is left in Options. The goal keeps its name across releases; what a release aims at is written on its release card. A product card that enters Next or Develop gets the goal Next release; the board sets it (`.claude/youtrack/commit-goal.js`).
 
 Finish before starting. Pull only into a free Develop slot, except for the two cases marked "over the limit".
 
