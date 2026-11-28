@@ -7,7 +7,8 @@
  *
  * It refuses two moves:
  *  1. Out of New (to anything but Rejected) while Type, Platform or class of service is
- *     empty, or while a product card (one with a Service) has no Goal.
+ *     empty, while a product card (one with a Service) has no Goal or no Method, or while
+ *     a card that is not an epic has no Area.
  *  2. Into Review, or into Test, Staging or Done from a stage before Review, while the
  *     description does not start with the Outcome block.
  * A refused move is rolled back and the message is shown to whoever made it. The board
@@ -38,6 +39,10 @@ exports.rule = entities.Issue.onChange({
       workflow.check(fields.ClassOfService, 'Set Class of service before the card leaves New.');
       workflow.check(!fields.Service || fields.Goal,
         'A product card (it has a Service) needs a Goal before it leaves New.');
+      workflow.check(!fields.Service || fields.Method,
+        'A product card needs a Method (MRZ, Chip or Shared) before it leaves New.');
+      workflow.check(fields.Area || (fields.Type && fields.Type.name === 'Epic'),
+        'Set Area before the card leaves New (an epic may go without).');
     }
 
     const entersReview = to === 'Review';
@@ -55,6 +60,8 @@ exports.rule = entities.Issue.onChange({
     Platform: { type: entities.EnumField.fieldType },
     ClassOfService: { type: entities.EnumField.fieldType, name: 'Class of service' },
     Service: { type: entities.EnumField.fieldType },
-    Goal: { type: entities.EnumField.fieldType }
+    Goal: { type: entities.EnumField.fieldType },
+    Method: { type: entities.EnumField.fieldType },
+    Area: { type: entities.EnumField.fieldType }
   }
 });

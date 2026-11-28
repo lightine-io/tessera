@@ -42,6 +42,12 @@ expect "empty list and no fields" "$(printf '%s' "$more" | jq -r --arg f Platfor
 expect "Goal in Next" "$(printf '%s' "$more" | jq -r -f "$here/../board-missing-goal.jq" | tr '\n' ' ')" "T-6 "
 # A blank line before the block, or no description, is not an Outcome block.
 expect "Outcome not first" "$(printf '%s' "$more" | jq -r -f "$here/../board-missing-outcome.jq" | tr '\n' ' ')" "T-4 T-5 T-6 "
+# Method: required on product cards (a Service). Area: required except on an epic.
+kinds='[{"idReadable":"T-7","customFields":[{"name":"Type","value":{"name":"Epic"}},{"name":"Service","value":{"name":"SDK"}},{"name":"Method","value":{"name":"Chip"}},{"name":"Area","value":null}]},
+ {"idReadable":"T-8","customFields":[{"name":"Type","value":{"name":"Bug"}},{"name":"Service","value":{"name":"SDK"}},{"name":"Method","value":null},{"name":"Area","value":null}]},
+ {"idReadable":"T-9","customFields":[{"name":"Type","value":{"name":"Process improvement"}},{"name":"Service","value":null},{"name":"Area","value":{"name":"Process"}}]}]'
+expect "Method on product cards" "$(printf '%s' "$kinds" | jq -r -f "$here/../board-missing-method.jq" | tr '\n' ' ')" "T-8 "
+expect "Area except on epics" "$(printf '%s' "$kinds" | jq -r -f "$here/../board-missing-area.jq" | tr '\n' ' ')" "T-8 "
 expect "no cards" "$(printf '[]' | jq -r --arg f Type -f "$here/../board-missing-field.jq")" ""
 
 [ "$fail" -eq 0 ] && echo "board-check-filters: all passed." || exit 1

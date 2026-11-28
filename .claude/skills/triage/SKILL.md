@@ -25,7 +25,8 @@ card back after a write.
      card that holds the work; an overlap gets a "relates to" link.
    - **Relations.** "Depends on" when it waits for other work; the parent epic when it
      serves one. Name the card it came from in the Notes line, not in the title.
-   - **Fields.** Type, Service (empty for process work), Platform, Area when one fits.
+   - **Fields.** Type, Service (empty for process work), Platform, Method and Area
+     (the issue style says what each means and how the unclear cases go).
      Propose class of service and Goal with one line of reason each; the owner sets them.
    - **Description.** Rewrite the raw line into the template for its Type. "Done when" is
      a check anyone can run. Mark guesses as guesses. Keep the original line in Notes.

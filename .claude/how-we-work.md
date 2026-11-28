@@ -49,13 +49,13 @@ Type, service (SDK, vulnerability response, questions and bug reports, contribut
 
 If the owner is not in the session, the worker holds the meeting alone and leaves blockers as comments on the cards.
 
-CI counts part of this every Monday (`board-check.yml`): the column limits, cards with no change for 14 days in Next, Develop, Review or Test, triaged cards with an empty Type, Platform, class of service or Goal, Done cards with no Outcome block, and the share of process work since the last release. It fails when a limit, the aging rule or the required content is broken. Its log shows card ids and numbers only, because the board is private and the repository is public.
+CI counts part of this every Monday (`board-check.yml`): the column limits, cards with no change for 14 days in Next, Develop, Review or Test, triaged cards with an empty Type, Platform, class of service, Goal, Method or Area, Done cards with no Outcome block, and the share of process work since the last release. It fails when a limit, the aging rule or the required content is broken. Its log shows card ids and numbers only, because the board is private and the repository is public.
 
 ## Triage
 
 A card leaves New complete, or it stays in New. The [triage skill](skills/triage/SKILL.md) is the gate.
 
-- Whoever writes a card sets what is a fact: Type, Platform, Service, and Area when one fits.
+- Whoever writes a card sets what is a fact: Type, Platform, Service, Method and Area.
 - At triage the session reads the whole board and proposes for each new card: duplicates, related cards, the parent, the description in its template, the `failure-demand` tag, and a class of service and Goal with a reason.
 - The owner decides: Options or Rejected, the Goal, the class of service, the place in Options.
 - The session writes what the owner accepted and moves the card last.
