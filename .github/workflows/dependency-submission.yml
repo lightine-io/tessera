@@ -60,6 +60,11 @@ jobs:
       - name: Generate and submit dependency graph
         uses: gradle/actions/dependency-submission@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
+          # Read the Gradle cache, never write it. This job runs on every push to main with its own
+          # cache key, so writing gave one more set of dependency and transform entries per merge; the
+          # repository's Actions cache reached GitHub's 10 GB limit (TES-395). The check.yml jobs on
+          # main keep the cache warm, and this job restores what they saved.
+          cache-read-only: true
           # Alert only on what actually SHIPS - keep build-time/test-only dependencies out of the submitted
           # graph so Dependabot never raises alerts for transitives that cannot reach a consumer:
           #   - `.*[Tt]est(Compile|Runtime)Classpath` - per-target test classpaths (e.g. Robolectric, which
