@@ -115,7 +115,7 @@ Type (built in): Feature, Improvement, Bug, Decision, Upkeep, Documentation, Pro
 
 **Class of service**: Expedite, Fixed Date, Standard, Intangible.
 
-**Goal** (one value; empty for process work): 1.0, Later.
+**Goal** (one value; empty for process work): Next release, Later.
 
 **Due Date**: only on Fixed Date cards.
 
