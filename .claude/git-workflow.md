@@ -54,7 +54,7 @@ Required checks (branch protection on `main`): `Ready to merge` and
 pull-request job of that workflow and fails when any of them failed or was cancelled, so a
 new job there is required as soon as it is added, with no change to branch protection. The
 changelog check lives in its own workflow (it re-runs on a label change), so it is required
-on its own. `board · stage sync` is advisory. When a required check is renamed, update the
+on its own. `Board · card follows the pull request` is advisory. When a required check is renamed, update the
 protection and this list in the same PR, and switch the protection only once that PR's new
 checks are green, right before merging it.
 

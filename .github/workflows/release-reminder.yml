@@ -5,7 +5,7 @@
 # Idempotent: skips if an open issue with the marker label already exists.
 # No checkout needed: `gh` operates via the API.
 
-name: release reminder
+name: Release reminder
 
 on:
   schedule:
@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   remind:
-    name: open release reminder issue
+    name: Reminder · release issue opened
     runs-on: ubuntu-latest
     steps:
       - name: Create the reminder issue (10 weeks with no release, none open)
