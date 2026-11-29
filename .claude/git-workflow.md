@@ -53,12 +53,13 @@ fewer; editing the title runs it again. Dependabot's titles are exempt.
 
 ## Merge
 
-Required checks (branch protection on `main`): `Ready to merge` and
-`Change · changelog entry or label`. `Ready to merge` (in `check.yml`) needs every
+Required checks (branch protection on `main`): `Ready to merge`,
+`Change · changelog entry or label` and `Change · title names the card`. `Ready to merge` (in `check.yml`) needs every
 pull-request job of that workflow and fails when any of them failed or was cancelled, so a
 new job there is required as soon as it is added, with no change to branch protection. The
-changelog check lives in its own workflow (it re-runs on a label change), so it is required
-on its own. `Board · card follows the pull request` is advisory. When a required check is renamed, update the
+changelog and title checks live in their own workflow (they re-run on a label or title change
+without the build), so each is required on its own. In tessera-swift the "Protect main" rule
+set requires `build-test-apiguard` (TES-385). `Board · card follows the pull request` is advisory. When a required check is renamed, update the
 protection and this list in the same PR, and switch the protection only once that PR's new
 checks are green, right before merging it.
 
