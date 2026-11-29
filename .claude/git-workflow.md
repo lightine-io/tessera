@@ -58,7 +58,8 @@ Required checks (branch protection on `main`): `Ready to merge`,
 pull-request job of that workflow and fails when any of them failed or was cancelled, so a
 new job there is required as soon as it is added, with no change to branch protection. The
 changelog and title checks live in their own workflow (they re-run on a label or title change
-without the build), so each is required on its own. `Board · card follows the pull request` is advisory. When a required check is renamed, update the
+without the build), so each is required on its own. In tessera-swift the "Protect main" rule
+set requires `build-test-apiguard` (TES-385). `Board · card follows the pull request` is advisory. When a required check is renamed, update the
 protection and this list in the same PR, and switch the protection only once that PR's new
 checks are green, right before merging it.
 
