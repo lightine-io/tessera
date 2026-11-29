@@ -58,10 +58,6 @@ on its own. `board · stage sync` is advisory. When a required check is renamed,
 protection and this list in the same PR, and switch the protection only once that PR's new
 checks are green, right before merging it.
 
-Until the protection is switched (TES-396), it still requires the six old names:
-`build & test · JVM`, `build & test · Android`, `build & test · iOS`,
-`publish · smoke (empty-module guard)`, `changelog · entry present`, `repo · rules`.
-
 Every run ends with a summary on its run page: `Ready to merge` gives the verdict, a table
 of the checks and the failing tests by name; each job adds its own steps and the local
 command that repeats it.
