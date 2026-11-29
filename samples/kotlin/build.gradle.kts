@@ -1,7 +1,7 @@
 // The :samples module (TES-230): every Kotlin code block of the public tutorials and how-to pages,
 // as code CI compiles. One file per page, named after the page's KB article id; each block sits
 // between `// region TES-A-<n> block <k>` and `// endregion`, and any wrapper a fragment needs to
-// compile stays outside the region. `python3 -I scripts/check-docs.py samples --live` (release
+// compile stays outside the region. `python3 -I scripts/ci/check-docs.py samples --live` (release
 // gate) checks that every page block matches its region. Build-script blocks (`build.gradle.kts`)
 // are kept as text in build-scripts/ and are not compiled.
 //
@@ -26,8 +26,8 @@ kotlin {
     }
 
     // Kotlin pages cover the JVM and Android: the core how-tos compile on the JVM target
-    // (`check`, job `build & test · JVM`); the Android pages compile on the Android target
-    // (`compileAndroidMain`, job `build & test · Android`).
+    // (`check`, job `JVM · builds, format, tests and API checks pass`); the Android pages compile on the Android target
+    // (`compileAndroidMain`, job `Android · builds, lint, tests and model check pass`).
     jvm()
 
     android {

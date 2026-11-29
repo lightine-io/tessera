@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Tests for scripts/main-red-alert.sh with a fake `gh` that records its calls. Hermetic: no
+# Tests for scripts/ci/main-red-alert.sh with a fake `gh` that records its calls. Hermetic: no
 # network. Run: bash scripts/test/main-red-alert.test.sh
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-script="$here/../main-red-alert.sh"
+script="$here/../ci/main-red-alert.sh"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 fail=0
@@ -26,12 +26,12 @@ run() { # run <conclusion> <open issue number or empty> [failed jobs]
 has() { grep -q -- "$2" "$tmp/calls" || { echo "  FAIL: $1: no call matching '$2'"; fail=1; }; }
 hasnt() { if grep -q -- "$2" "$tmp/calls"; then echo "  FAIL: $1: unexpected call '$2'"; fail=1; fi; }
 
-run failure "" "build & test · JVM"
+run failure "" "JVM · builds, format, tests and API checks pass"
 has "red, none open: opens an issue" "issue create -R owner/repo --label main-red --title Main is red: check failed at 0123456"
-has "red, none open: names the failed job" "- build & test · JVM"
+has "red, none open: names the failed job" "- JVM · builds, format, tests and API checks pass"
 hasnt "red, none open: no comment" "issue comment"
 
-run failure "42" "build & test · iOS"
+run failure "42" "iOS · builds, tests, API and framework checks pass"
 has "red, one open: comments on it" "issue comment 42"
 hasnt "red, one open: no second issue" "issue create"
 

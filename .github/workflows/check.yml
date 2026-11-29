@@ -1,4 +1,4 @@
-# Every Gradle run below goes through scripts/gradle-network-retry.sh: when Maven Central refuses
+# Every Gradle run below goes through scripts/ci/gradle-network-retry.sh: when Maven Central refuses
 # or drops a download (HTTP 429 on GitHub's shared runners), it waits minutes and runs again, with a
 # warning on the run page; any other failure is returned at once (TES-395).
 #
@@ -7,11 +7,17 @@
 # "Require status checks to pass before merging" has something meaningful to
 # wait on.
 #
+# How it reads (TES-396): each check is named `Area · what holds when it is green`. Each job writes
+# its own section of the run summary (result, time, its checks, failing tests, the local command
+# that repeats it), and `Ready to merge` writes the overview and is the one required check of this
+# workflow. `bash scripts/ci/local-check.sh` runs the Linux jobs on your machine.
+#
 # Scope:
 # - The `check` job runs the JVM `check` only - it does not compile the mobile
 #   targets. `gradle check` excludes the Android target (which compiles via
 #   `assemble`/`compileAndroidMain`, not `check`) and the iOS targets (which need
 #   a macOS runner with Xcode - a Linux runner cannot build Apple targets at all).
+#   On the JVM `check` runs the format check (Spotless), the tests and the public ABI checks.
 # - The `android-compile` job (added at 0.2.0's mrz-camera slice) compiles
 #   every module's Android target on a Linux runner with the Android SDK, so the
 #   ML Kit / CameraX code in androidMain is type-checked on CI. It also runs
@@ -27,16 +33,21 @@
 # - JS / Wasm targets are activated per release; none is active today.
 # - The `repo-rules` job holds the cheap repository checks (hook and script tests, the MRZ
 #   guard, no network or logging calls in main sources, documentation pointers and style,
-#   links, branch name, the types-module rule, the CLAUDE.md size cap). It is a required check.
+#   links, branch name, the types-module rule, the CLAUDE.md size cap).
 # - JDK 21 to match each module's jvmToolchain(21); the Gradle daemon is pinned to
 #   JDK 17 (gradle/gradle-daemon-jvm.properties, foojay-provisioned).
 # - Gradle 9.8.1 via the project's wrapper (gradle/wrapper/gradle-wrapper.properties).
+# - The setup steps the build jobs share (JDK, Android SDK platform, Xcode, the Kotlin/Native and
+#   OpenSSL caches, Gradle) live once in .github/actions/setup-build.
 # - Every action is pinned to a full commit SHA with a trailing `# vX.Y.Z` version
 #   comment (supply-chain hardening, the issue tracker ("CI and repository hardening")
 #   item 3 - a mutable tag like `@v6` can be repointed). Dependabot's github-actions
 #   updates bump both the SHA and the comment. Keep new actions pinned the same way.
+#
+# The workflow's name is matched by main-red-alert.yml (`workflow_run` matches workflow names):
+# rename both together.
 
-name: check
+name: Pull request and main
 
 on:
   pull_request:
@@ -63,67 +74,69 @@ concurrency:
 env:
   XCODE_VERSION: "26.4.1"
 
+# Each job below starts by noting the time and ends with `Write the job summary` (if: always()),
+# which writes its section of the run summary and the outputs `Ready to merge` reads.
 jobs:
   check:
-    name: build & test · JVM
+    name: JVM · builds, format, tests and API checks pass
     runs-on: ubuntu-latest
     # Time limit: median 2 min, p90 5; a hung run stops here instead of at GitHub's 6-hour default.
     timeout-minutes: 20
+    outputs:
+      title: ${{ steps.summary.outputs.title }}
+      duration: ${{ steps.summary.outputs.duration }}
+      failures: ${{ steps.summary.outputs.failures }}
     steps:
-      - name: Checkout
+      - name: Note the start time
+        run: echo "JOB_STARTED=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Check out the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+      - name: Set up JDK 21 and Gradle
+        id: set-up-the-build
+        uses: ./.github/actions/setup-build
         with:
-          distribution: temurin
-          java-version: '21'
+          gradle-cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-        with:
-          # Read-only cache for PR runs; main runs may write fresh entries.
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+      - name: Run gradle check (build, format, tests, API dumps)
+        id: gradle-check
+        run: bash scripts/ci/gradle-network-retry.sh check
 
-      - name: Run gradle check
-        run: bash scripts/gradle-network-retry.sh check
+      - name: Write the job summary
+        id: summary
+        if: always()
+        env:
+          JOB_TITLE: JVM · builds, format, tests and API checks pass
+          JOB_STATUS: ${{ job.status }}
+          STEPS: ${{ toJSON(steps) }}
+          TEST_RESULTS: "true"
+          REPEAT: ./gradlew check
+        run: python3 -I scripts/ci/job-summary.py
 
   android-compile:
-    name: build & test · Android
+    name: Android · builds, lint, tests and model check pass
     runs-on: ubuntu-latest
     # Time limit: median 1.6 min, p90 3.5; a hung run stops here instead of at GitHub's 6-hour default.
     timeout-minutes: 20
+    outputs:
+      title: ${{ steps.summary.outputs.title }}
+      duration: ${{ steps.summary.outputs.duration }}
+      failures: ${{ steps.summary.outputs.failures }}
     steps:
-      - name: Checkout
+      - name: Note the start time
+        run: echo "JOB_STARTED=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Check out the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Set up JDK 21
-        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+      # The Android SDK platform note (android-37.0, the guarded install) is in the setup action.
+      - name: Set up JDK 21, the Android SDK platform and Gradle
+        id: set-up-the-build
+        uses: ./.github/actions/setup-build
         with:
-          distribution: temurin
-          java-version: '21'
-
-      # ubuntu-latest ships the Android SDK (ANDROID_SDK_ROOT set) with recent platforms preinstalled
-      # - including the compileSdk used here, whose platform directory and sdkmanager package id are
-      # `android-37.0` (API 37, Android 17 - stable/GA 2026-06-16, ADR-017). The `.0` is Android's
-      # finalized minor-version scheme, not a preview marker (source.properties: CodeName empty,
-      # PreviewSdkInt=0). So this is normally a no-op; the guarded install is only a fallback for a
-      # runner image that lacks android-37.0. Using the preinstalled sdkmanager keeps CI on first-party
-      # actions only (no third-party setup-android action on the supply chain). AGP resolves build-tools.
-      - name: Ensure Android SDK platform 37
-        run: |
-          SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
-          echo "--- platforms present ---"; ls -1 "$ANDROID_SDK_ROOT/platforms" 2>/dev/null || echo "(none)"
-          if [ ! -d "$ANDROID_SDK_ROOT/platforms/android-37.0" ]; then
-            # `yes` feeds the license prompts; its broken-pipe on the reader's exit is harmless, hence 2>/dev/null.
-            yes 2>/dev/null | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
-            "$SDKMANAGER" --install "platforms;android-37.0"
-          fi
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-        with:
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          android-sdk: "true"
+          gradle-cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
       # Compiles every module's androidMain (the core modules and mrz-camera's ML Kit recognizer
       # + CameraX scanner). Most host tests run in the `check` job via each module's jvm target;
@@ -143,8 +156,21 @@ jobs:
       # The android-only public ABI (mrz-camera, mrz-camera-ui) is gated by the regular
       # `checkKotlinAbi` inside the `check` job: since Kotlin 2.4.20 abiValidation dumps the AGP-KMP
       # android target (api/android/<module>.api), so no separate android ABI step runs here.
+      # The task list is also in scripts/ci/local-check.sh: change both together.
       - name: Compile Android targets, check Android API levels, run Android host tests, verify ML Kit bundled model
-        run: bash scripts/gradle-network-retry.sh compileAndroidMain lintAndroidMain :mrz-camera:testAndroidHostTest :mrz-camera-ui:testAndroidHostTest :types:testAndroidHostTest :mrz-core:testAndroidHostTest :telemetry:testAndroidHostTest :mrz-ocr-core:testAndroidHostTest :emrtd-core:testAndroidHostTest :emrtd-nfc:testAndroidHostTest :mrz-camera:verifyMlKitBundledModel
+        id: gradle-android
+        run: bash scripts/ci/gradle-network-retry.sh compileAndroidMain lintAndroidMain :mrz-camera:testAndroidHostTest :mrz-camera-ui:testAndroidHostTest :types:testAndroidHostTest :mrz-core:testAndroidHostTest :telemetry:testAndroidHostTest :mrz-ocr-core:testAndroidHostTest :emrtd-core:testAndroidHostTest :emrtd-nfc:testAndroidHostTest :mrz-camera:verifyMlKitBundledModel
+
+      - name: Write the job summary
+        id: summary
+        if: always()
+        env:
+          JOB_TITLE: Android · builds, lint, tests and model check pass
+          JOB_STATUS: ${{ job.status }}
+          STEPS: ${{ toJSON(steps) }}
+          TEST_RESULTS: "true"
+          REPEAT: bash scripts/ci/local-check.sh android
+        run: python3 -I scripts/ci/job-summary.py
 
   # Empty-module release guard (TES-43 pre-0.5.0 item; the v0.2.0 incident class, PR #154):
   # a module that DECLARES a Kotlin/Native target but produces no klib fails its
@@ -159,66 +185,35 @@ jobs:
   # it; a module with no code for a target does not declare it (logging declares JVM+Android only,
   # by decision) - a missing klib for a declared target is the failure.
   publish-smoke:
-    name: publish · smoke (empty-module guard)
+    name: Product · Maven artifacts complete and usable
     runs-on: macos-26
     # Time limit: median 6 min, p90 8; a hung macOS run stops here instead of at GitHub's 6-hour default.
     timeout-minutes: 25
+    outputs:
+      title: ${{ steps.summary.outputs.title }}
+      duration: ${{ steps.summary.outputs.duration }}
+      failures: ${{ steps.summary.outputs.failures }}
     steps:
-      - name: Checkout
+      - name: Note the start time
+        run: echo "JOB_STARTED=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Check out the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Select Xcode ${{ env.XCODE_VERSION }}
-        run: |
-          XC="/Applications/Xcode_${XCODE_VERSION}.app"
-          if [ ! -d "$XC" ]; then
-            echo "::error::$XC is missing on this runner image; no fallback to another Xcode."
-            exit 1
-          fi
-          sudo xcode-select -s "$XC"
-          xcodebuild -version
-
-      - name: Set up JDK 21
-        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
-        with:
-          distribution: temurin
-          java-version: '21'
-
-      - name: Cache Kotlin/Native toolchain
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.konan
-          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
-          restore-keys: konan-${{ runner.os }}-
-
       # publishToMavenLocal builds every module's Android target, which now compiles against
-      # android-37.0 (API 37 / Android 17 - see the android-compile job's note). Guarded install,
-      # same first-party-sdkmanager approach.
-      - name: Ensure Android SDK platform 37
-        run: |
-          SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
-          echo "--- platforms present ---"; ls -1 "$ANDROID_SDK_ROOT/platforms" 2>/dev/null || echo "(none)"
-          if [ ! -d "$ANDROID_SDK_ROOT/platforms/android-37.0" ]; then
-            yes 2>/dev/null | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
-            "$SDKMANAGER" --install "platforms;android-37.0"
-          fi
-
-      # emrtd-core's iOS targets link OpenSSL's libcrypto, built from the pinned, checksum-checked
-      # source by scripts/build-openssl-ios.sh (about a minute per slice). The cache keeps the built
-      # slices; the script's own stamp skips the build when the restored output matches its inputs.
-      # The key holds the script (the pin and the build options) and the Xcode version.
-      - name: Cache the OpenSSL build
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      # android-37.0 (API 37 / Android 17 - see the setup action's note), so the Android SDK
+      # platform is asked for here too, beside the Xcode and its caches.
+      - name: Set up Xcode, JDK 21, the Android SDK platform, the caches and Gradle
+        id: set-up-the-build
+        uses: ./.github/actions/setup-build
         with:
-          path: emrtd-core/build/openssl
-          key: openssl-${{ runner.os }}-xcode-${{ env.XCODE_VERSION }}-${{ hashFiles('scripts/build-openssl-ios.sh') }}
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-        with:
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          xcode-version: ${{ env.XCODE_VERSION }}
+          android-sdk: "true"
+          gradle-cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
       - name: Publish all modules to the local Maven repo (unsigned)
-        run: bash scripts/gradle-network-retry.sh publishToMavenLocal -Ptessera.skipSigning=true
+        id: publish-to-maven-local
+        run: bash scripts/ci/gradle-network-retry.sh publishToMavenLocal -Ptessera.skipSigning=true
 
       # Maven smoke (TES-179, TES-204): a plain Maven project imports the BOM just published,
       # depends on the ROOT tessera-mrz-core with no version, and compiles a Java class that
@@ -226,64 +221,47 @@ jobs:
       # the root POM pulls the -jvm artifact in at compile scope. Runs here, after the full
       # local publish, instead of in a second job that would publish everything again. Maven
       # comes from the runner image (setup-java does not install it).
-      - name: Maven smoke - compile against the root artifact via the BOM
+      - name: Compile a plain Maven project against the root artifact via the BOM
+        id: maven-consumer-compile
         run: |
           command -v mvn || { echo "::error::mvn is missing on this runner image."; exit 1; }
           VERSION=$(sed -n 's/^version=//p' gradle.properties)
           mvn -B -ntp -f samples/maven-smoke/pom.xml compile -Dtessera.version="$VERSION"
 
+      - name: Write the job summary
+        id: summary
+        if: always()
+        env:
+          JOB_TITLE: Product · Maven artifacts complete and usable
+          JOB_STATUS: ${{ job.status }}
+          STEPS: ${{ toJSON(steps) }}
+          REPEAT: ./gradlew publishToMavenLocal -Ptessera.skipSigning=true (macOS), then mvn -B -ntp -f samples/maven-smoke/pom.xml compile -Dtessera.version=<version in gradle.properties>
+        run: python3 -I scripts/ci/job-summary.py
+
   ios-compile:
-    name: build & test · iOS
+    name: iOS · builds, tests, API and framework checks pass
     # Apple targets can only be built on macOS (Kotlin/Native links against the Xcode toolchain);
     # a Linux runner cannot build them at all. macos-26 with the Xcode pinned in XCODE_VERSION, which Konan uses.
     runs-on: macos-26
     # Time limit: median 17 min, p90 21; a hung macOS run stops here instead of at GitHub's 6-hour default.
     timeout-minutes: 40
+    outputs:
+      title: ${{ steps.summary.outputs.title }}
+      duration: ${{ steps.summary.outputs.duration }}
+      failures: ${{ steps.summary.outputs.failures }}
     steps:
-      - name: Checkout
+      - name: Note the start time
+        run: echo "JOB_STARTED=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Check out the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Select Xcode ${{ env.XCODE_VERSION }}
-        run: |
-          XC="/Applications/Xcode_${XCODE_VERSION}.app"
-          if [ ! -d "$XC" ]; then
-            echo "::error::$XC is missing on this runner image; no fallback to another Xcode."
-            exit 1
-          fi
-          sudo xcode-select -s "$XC"
-          xcodebuild -version
-
-      - name: Set up JDK 21
-        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+      - name: Set up Xcode, JDK 21, the caches and Gradle
+        id: set-up-the-build
+        uses: ./.github/actions/setup-build
         with:
-          distribution: temurin
-          java-version: '21'
-
-      # Kotlin/Native keeps its toolchain (a bundled LLVM + libffi, ~1.4 GB) and downloaded
-      # platform dependencies under ~/.konan. Without this cache every run re-downloads them.
-      # The toolchain version tracks the Kotlin version, so the version catalog is the cache key;
-      # restore-keys lets a Kotlin bump fall back to the previous toolchain while it re-provisions.
-      - name: Cache Kotlin/Native toolchain
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.konan
-          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
-          restore-keys: konan-${{ runner.os }}-
-
-      # emrtd-core's iOS targets link OpenSSL's libcrypto, built from the pinned, checksum-checked
-      # source by scripts/build-openssl-ios.sh (about a minute per slice). The cache keeps the built
-      # slices; the script's own stamp skips the build when the restored output matches its inputs.
-      # The key holds the script (the pin and the build options) and the Xcode version.
-      - name: Cache the OpenSSL build
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: emrtd-core/build/openssl
-          key: openssl-${{ runner.os }}-xcode-${{ env.XCODE_VERSION }}-${{ hashFiles('scripts/build-openssl-ios.sh') }}
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-        with:
-          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          xcode-version: ${{ env.XCODE_VERSION }}
+          gradle-cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
       # Compiles every module's iOS targets and runs the common host tests on the simulator.
       # iosSimulatorArm64Test compiles + runs (the simulator executes Apple-Silicon test binaries);
@@ -304,114 +282,171 @@ jobs:
       # :mrz-camera-ios:checkOpenSslSymbolClash links an app that has its own OpenSSL next to the
       # framework and fails on duplicate symbols (the framework hides the OpenSSL it embeds).
       - name: Compile iOS targets, run simulator tests, assemble the XCFramework, check iOS ABI and OpenSSL symbols
-        run: bash scripts/gradle-network-retry.sh iosSimulatorArm64Test compileKotlinIosArm64 :mrz-camera-ios:assembleTesseraCoreDebugXCFramework :mrz-camera-ios:checkTesseraFrameworkHeader :mrz-camera-ios:checkKotlinAbi :emrtd-nfc-ios:checkKotlinAbi :emrtd-core:checkKotlinAbi :mrz-camera-ios:checkOpenSslSymbolClash
+        id: gradle-ios
+        run: bash scripts/ci/gradle-network-retry.sh iosSimulatorArm64Test compileKotlinIosArm64 :mrz-camera-ios:assembleTesseraCoreDebugXCFramework :mrz-camera-ios:checkTesseraFrameworkHeader :mrz-camera-ios:checkKotlinAbi :emrtd-nfc-ios:checkKotlinAbi :emrtd-core:checkKotlinAbi :mrz-camera-ios:checkOpenSslSymbolClash
 
       # The framework supports iOS 15: it must not need, at link time, an Objective-C class that
       # a newer iOS added (the 1.0.0 framework needed one from iOS 26.4, TES-366).
-      - name: No Objective-C class newer than iOS 15 is required by the framework
+      # The script stays in scripts/ (not scripts/ci/) because release.yml runs it too.
+      - name: Check that the framework needs no Objective-C class newer than iOS 15
+        id: no-class-newer-than-ios-15
         run: scripts/check-ios-framework-symbols.sh mrz-camera-ios/build/XCFrameworks/debug/TesseraCore.xcframework
 
-  # Cheap repository checks, hermetic and fast. Required (branch protection), so every
-  # rule here can fail a merge. The hook tests use throwaway temp folders and never touch
+      - name: Write the job summary
+        id: summary
+        if: always()
+        env:
+          JOB_TITLE: iOS · builds, tests, API and framework checks pass
+          JOB_STATUS: ${{ job.status }}
+          STEPS: ${{ toJSON(steps) }}
+          TEST_RESULTS: "true"
+          REPEAT: ./gradlew iosSimulatorArm64Test compileKotlinIosArm64 :mrz-camera-ios:assembleTesseraCoreDebugXCFramework :mrz-camera-ios:checkTesseraFrameworkHeader :mrz-camera-ios:checkKotlinAbi :emrtd-nfc-ios:checkKotlinAbi :emrtd-core:checkKotlinAbi :mrz-camera-ios:checkOpenSslSymbolClash (macOS)
+        run: python3 -I scripts/ci/job-summary.py
+
+  # Cheap repository checks, hermetic and fast. Every rule here can fail a merge (through
+  # `Ready to merge`). The hook tests use throwaway temp folders and never touch
   # the checkout. Rule homes: .claude/rules/documentation.md, .claude/git-workflow.md,
   # .claude/rules/types-module-discipline.md, CLAUDE.md "Safety invariants".
+  # The step ids name the rules in the job summary. scripts/ci/local-check.sh runs the same list.
   repo-rules:
-    name: repo · rules
+    name: Change · repository rules hold
     runs-on: ubuntu-latest
     # Time limit: the job takes about 20 s; a hung run stops here instead of at GitHub's 6-hour default.
     timeout-minutes: 10
+    outputs:
+      title: ${{ steps.summary.outputs.title }}
+      duration: ${{ steps.summary.outputs.duration }}
+      failures: ${{ steps.summary.outputs.failures }}
     steps:
-      - name: Checkout
+      - name: Note the start time
+        run: echo "JOB_STARTED=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Check out the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Branch name
+      - name: Check the branch name
+        id: branch-name
         if: github.event_name == 'pull_request'
         env:
           HEAD_REF: ${{ github.head_ref }}
-        run: |
-          case "$HEAD_REF" in
-            feature/*|fix/*|docs/*|chore/*|dependabot/*) echo "branch ok: $HEAD_REF" ;;
-            *) echo "::error::Branch '$HEAD_REF' must start with feature/, fix/, docs/ or chore/ (.claude/git-workflow.md)."; exit 1 ;;
-          esac
+        run: bash scripts/ci/check-branch-name.sh
 
-      - name: Hook and script tests
-        run: |
-          python3 -I scripts/test/test_check_docs.py
-          python3 -I scripts/test/test_check_no_network_or_logging.py
-          bash scripts/test/session-banner.test.sh
-          bash scripts/test/gradle-network-retry.test.sh
-          bash scripts/test/main-red-alert.test.sh
-          bash scripts/test/board-check-filters.test.sh
-          bash scripts/test/stop-handoff-check.test.sh
-          bash scripts/test/private-content-scan.test.sh
-          bash scripts/test/outward-content-scan.test.sh
-          bash scripts/test/block-screenshot.test.sh
-          bash scripts/test/prefer-dev-wrappers.test.sh
-          bash scripts/test/block-secret-reads.test.sh
-          bash scripts/test/check-readme-version.test.sh
-          bash scripts/test/check-no-chip-binaries.test.sh
+      - name: Run the hook and script tests
+        id: hook-and-script-tests
+        run: bash scripts/ci/run-script-tests.sh
 
-      - name: No real document data (MRZ guard)
+      - name: Check for real document data (MRZ guard)
+        id: no-real-document-data
         run: bash scripts/private-content-scan.sh --mrz-only
 
-      - name: No network or logging calls in main sources
+      - name: Check for network or logging calls in main sources
+        id: no-network-or-logging-calls
         run: python3 -I scripts/check-no-network-or-logging.py
 
-      - name: No binary chip files in eMRTD test resources
-        run: bash scripts/check-no-chip-binaries.sh
+      - name: Check for binary chip files in eMRTD test resources
+        id: no-binary-chip-files
+        run: bash scripts/ci/check-no-chip-binaries.sh
 
-      - name: Documentation pointers and style
+      - name: Check documentation pointers and style
+        id: documentation-pointers-and-style
         run: |
-          python3 -I scripts/check-docs.py pointers
-          python3 -I scripts/check-docs.py style
+          python3 -I scripts/ci/check-docs.py pointers
+          python3 -I scripts/ci/check-docs.py style
 
-      - name: Markdown links
-        run: bash scripts/check-markdown-links.sh
+      - name: Check Markdown links
+        id: markdown-links
+        run: bash scripts/ci/check-markdown-links.sh
 
       # A cache file carries local machine paths and stays in public history once merged.
       # .gitignore covers the folder, but a forced add still gets through.
-      - name: No Python cache files
-        run: |
-          if git ls-files | grep -E '(^|/)__pycache__/|\.py[co]$'; then
-            echo "::error::Python cache files are tracked (listed above). Remove them with: git rm --cached <file>"
-            exit 1
-          fi
+      - name: Check for tracked Python cache files
+        id: no-python-cache-files
+        run: bash scripts/ci/check-no-python-cache.sh
 
-      - name: types module holds types only
-        run: |
-          if git grep -nE '^(public |internal |private )?((inline|suspend|infix|operator|tailrec) )*(fun|val|var) ' -- 'types/src/*.kt'; then
-            echo "::error::Top-level function or property in types/ (.claude/rules/types-module-discipline.md)."
-            exit 1
-          fi
+      - name: Check that the types module holds types only
+        id: types-module-holds-types-only
+        run: bash scripts/ci/check-types-module.sh
 
       # The chip cryptography's library is an `implementation` dependency (ADR-031 point 2): no
       # BouncyCastle type may reach the public API, or apps would be tied to its version. The ABI
       # dumps list every public signature, so a name in them is a leak.
-      - name: No crypto library types in the public API
-        run: |
-          if git grep -nE 'org[./]bouncycastle' -- '*/api/*'; then
-            echo "::error::A BouncyCastle type is in a public API dump (listed above). Keep it internal (ADR-031 point 2)."
-            exit 1
-          fi
+      - name: Check for crypto library types in the public API
+        id: no-crypto-library-types-in-public-api
+        run: bash scripts/ci/check-no-crypto-in-api.sh
 
       # Past ~200 lines instruction-following degrades and sediment creeps back.
-      - name: CLAUDE.md size cap (200 lines)
+      - name: Check the CLAUDE.md size cap (200 lines)
+        id: claude-md-size-cap
         run: |
           lines=$(wc -l < CLAUDE.md)
           echo "CLAUDE.md: $lines lines (cap 200)"
           [ "$lines" -le 200 ]
 
+      - name: Write the job summary
+        id: summary
+        if: always()
+        env:
+          JOB_TITLE: Change · repository rules hold
+          JOB_STATUS: ${{ job.status }}
+          STEPS: ${{ toJSON(steps) }}
+          REPEAT: bash scripts/ci/local-check.sh rules
+        run: python3 -I scripts/ci/job-summary.py
+
+  # The one required check of this workflow (branch protection asks for `Ready to merge` and
+  # `Change · changelog entry or label`). It needs every pull-request job above, so a new job is
+  # required the moment it is added here, with no change to branch protection.
+  # Why `if: always()`: a job whose needed job failed is skipped unless its `if` says otherwise,
+  # and GitHub counts a skipped job as passing a required check ("Troubleshooting required status
+  # checks", docs.github.com, read 2026-11-29: a skipped job "reports Success"; "use always() with
+  # needs" for required checks that depend on other jobs). So this job always runs and fails by
+  # itself when a needed job's result is `failure` or `cancelled` ("Contexts reference", needs
+  # context: the result is success, failure, cancelled or skipped). `skipped` passes, so a job that
+  # TES-397 later skips by kind of change does not block.
+  # The changelog check cannot be a `needs:` here: it lives in changelog.yml, its own workflow,
+  # so that a label change re-runs only it. It stays the second required check.
+  # `kb-links` is left out on purpose: it runs on schedule only and is never required.
+  ready:
+    name: Ready to merge
+    if: always()
+    needs: [check, android-compile, ios-compile, publish-smoke, repo-rules]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the summary script
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/ci
+          persist-credentials: false
+
+      - name: Decide from the needed jobs and write the overview
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: python3 -I scripts/ci/ready-to-merge.py
+
   # Weekly (and on demand) only: the public KB is outside our control and YouTrack is
   # never a dependency, so a dead KB link must not block a PR. Not a required check.
   kb-links:
-    name: docs · KB links
+    name: Docs · knowledge-base links alive
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     # Time limit: a slow or hung external site stops the job here instead of at GitHub's 6-hour default.
     timeout-minutes: 10
     steps:
-      - name: Checkout
+      - name: Note the start time
+        run: echo "JOB_STARTED=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Check out the code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Check KB and repo links
-        run: python3 -I scripts/kb-linkcheck.py --quiet --allow-internal
+        id: kb-and-repo-links
+        run: python3 -I scripts/ci/kb-linkcheck.py --quiet --allow-internal
+
+      - name: Write the job summary
+        if: always()
+        env:
+          JOB_TITLE: Docs · knowledge-base links alive
+          JOB_STATUS: ${{ job.status }}
+          STEPS: ${{ toJSON(steps) }}
+          REPEAT: python3 -I scripts/ci/kb-linkcheck.py --quiet --allow-internal
+        run: python3 -I scripts/ci/job-summary.py

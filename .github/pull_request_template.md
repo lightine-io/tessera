@@ -25,4 +25,4 @@
 - [ ] `llms.txt` (repo root): one line per new tutorial or how-to page; link text is the page title, link is its KB article URL
 - [ ] Explanation page (public KB), if this PR made a decision a user should understand (plus an ADR in the internal KB if it binds future work)
 - [ ] CHANGELOG line (above)
-- [ ] API reference: nothing by hand; it is the Dokka javadoc jar that `publish · smoke` builds from the code docs (there are no per-type pages)
+- [ ] API reference: nothing by hand; it is the Dokka javadoc jar that `Product · Maven artifacts complete and usable` builds from the code docs (there are no per-type pages)

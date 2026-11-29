@@ -34,7 +34,7 @@ jobs:
     name: board · limits and aging
     runs-on: ubuntu-latest
     steps:
-      # The filters for required content live in scripts/ so they can be tested.
+      # The filters for required content live in scripts/ci/ so they can be tested.
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -107,15 +107,15 @@ jobs:
           open=$(cards "project: TES Stage: Options, Next, Develop, Review, Test, Staging")
           seen "Triaged cards" "$open"
           for field in Type Platform "Class of service"; do
-            report "No $field on a triaged card" "$(printf '%s' "$open" | jq -r --arg f "$field" -f scripts/board-missing-field.jq 2>/dev/null)"
+            report "No $field on a triaged card" "$(printf '%s' "$open" | jq -r --arg f "$field" -f scripts/ci/board-missing-field.jq 2>/dev/null)"
           done
-          report "No Goal on a triaged card" "$(printf '%s' "$open" | jq -r -f scripts/board-missing-goal.jq 2>/dev/null)"
-          report "No Method on a triaged product card" "$(printf '%s' "$open" | jq -r -f scripts/board-missing-method.jq 2>/dev/null)"
-          report "No Area on a triaged card that is not an epic" "$(printf '%s' "$open" | jq -r -f scripts/board-missing-area.jq 2>/dev/null)"
+          report "No Goal on a triaged card" "$(printf '%s' "$open" | jq -r -f scripts/ci/board-missing-goal.jq 2>/dev/null)"
+          report "No Method on a triaged product card" "$(printf '%s' "$open" | jq -r -f scripts/ci/board-missing-method.jq 2>/dev/null)"
+          report "No Area on a triaged card that is not an epic" "$(printf '%s' "$open" | jq -r -f scripts/ci/board-missing-area.jq 2>/dev/null)"
           # Done cards from the day the gate started. Older cards are not counted.
           done_cards=$(cards "project: TES Stage: Done resolved date: 2026-11-14 .. *")
           seen "Done cards since the gate started" "$done_cards"
-          report "Done with no Outcome block" "$(printf '%s' "$done_cards" | jq -r -f scripts/board-missing-outcome.jq 2>/dev/null)"
+          report "Done with no Outcome block" "$(printf '%s' "$done_cards" | jq -r -f scripts/ci/board-missing-outcome.jq 2>/dev/null)"
           # Health indicator: share of process work among pull requests merged since the last release.
           since=$(gh release view -R "$REPO" --json publishedAt --jq .publishedAt 2>/dev/null || true)
           if [ -n "$since" ]; then

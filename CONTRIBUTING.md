@@ -59,7 +59,7 @@ signed by GitHub. Release tags are signed by the maintainer.
    7 days and tells you whether someone is already on it. Open pull requests are public
    and show what is in review.
 3. **Run the local checks:** `./gradlew check` (compile, tests, Spotless, ktlint) and
-   `python3 -I scripts/check-docs.py pointers`.
+   `python3 -I scripts/ci/check-docs.py pointers`.
 4. **Fill in the PR template** at
    [`.github/pull_request_template.md`](.github/pull_request_template.md), including the
    feature documentation checklist when you add or change public API. Public

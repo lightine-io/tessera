@@ -11,7 +11,8 @@
 # makes this rare: it matters on a run whose cache missed (TES-395).
 #
 # Settings, for tests: GRADLEW (default ./gradlew), GRADLE_NETWORK_RETRY_WAITS (seconds to wait
-# before each retry, space-separated; default "120 300").
+# before each retry, space-separated; default "120 300"). When GITHUB_STEP_SUMMARY is set (on CI),
+# each retry also adds one line to the job summary, so the run page says the job ran again.
 set -uo pipefail
 
 gradlew="${GRADLEW:-./gradlew}"
@@ -34,6 +35,9 @@ while :; do
   wait="${waits[$((run - 1))]}"
   echo "::warning title=Download refused, ran again::A repository refused or dropped a download on run ${run}. Waited ${wait} s and ran the same command again. Not a defect in the change."
   grep -E -m 3 "$pattern" "$log" | sed 's/^/    /'
+  if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+    echo "- ⚠️ warning: a repository refused or dropped a download on run ${run}; waited ${wait} s and ran \`./gradlew $*\` again. Not a defect in the change." >> "$GITHUB_STEP_SUMMARY"
+  fi
   sleep "$wait"
   run=$((run + 1))
 done

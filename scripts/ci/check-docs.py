@@ -3,11 +3,11 @@
 
 Reads files, writes nothing, needs no secret, and uses the network only in `shelf --live` and
 `samples --live`. Run from the repo root
-with `python3 -I scripts/check-docs.py <command>`. Rule: .claude/rules/documentation.md.
+with `python3 -I scripts/ci/check-docs.py <command>`. Rule: .claude/rules/documentation.md.
 
 Commands and where they run:
 
-  pointers         PR CI (`repo · rules`). No path into the retired docs folder, no
+  pointers         PR CI (`Change · repository rules hold`). No path into the retired docs folder, no
                    backticked *.md name that git does not track, no quoted CLAUDE.md
                    section name that is not a CLAUDE.md heading.
   style [FILE..]   PR CI on repo Markdown (no FILE: the default set below). No em-dash,

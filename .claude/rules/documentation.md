@@ -71,10 +71,10 @@ Tick each item or say why it does not apply.
 
 ## What checks it
 
-- Every PR (`repo · rules`): `python3 -I scripts/check-docs.py pointers` and `style`
+- Every PR (`Change · repository rules hold`): `python3 -I scripts/ci/check-docs.py pointers` and `style`
   (no path into the retired docs folder, no dead backticked file name or CLAUDE.md
   section name, no em-dash or banned word in repo Markdown), and
-  `scripts/check-markdown-links.sh`.
+  `scripts/ci/check-markdown-links.sh`.
 - Release gate: `check-docs.py code-docs` (every public declaration documented),
   `style --kdoc`, and `shelf --live` (every ✓ in the capability matrix has its how-to;
   the repo-root `llms.txt` lists every consumer tutorial and how-to by exact title with the

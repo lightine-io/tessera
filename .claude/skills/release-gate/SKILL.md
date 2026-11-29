@@ -36,14 +36,14 @@ maintainer. Record the results as a comment on the release card.
    never folded into the release-prep PR. Every other finding goes to New
    ([how we work](../../how-we-work.md), "During work").
 3. **Documentation.**
-   - `python3 -I scripts/check-docs.py code-docs --swift ../tessera-swift` exits 0.
-   - `python3 -I scripts/check-docs.py style --kdoc --swift ../tessera-swift` exits 0.
-   - `python3 -I scripts/check-docs.py shelf --live` exits 0. It reads the live public KB
+   - `python3 -I scripts/ci/check-docs.py code-docs --swift ../tessera-swift` exits 0.
+   - `python3 -I scripts/ci/check-docs.py style --kdoc --swift ../tessera-swift` exits 0.
+   - `python3 -I scripts/ci/check-docs.py shelf --live` exits 0. It reads the live public KB
      anonymously over HTTPS (no token): every ✓ in the capability matrix has its how-to
      page, and the repo-root `llms.txt` lists every consumer tutorial and how-to by exact
      title with its KB article URL. Publish the release's pages first. Exit 2 means the KB
      could not be read (network or HTTP error): rerun, never skip it.
-   - `python3 -I scripts/check-docs.py samples --live` exits 0. It reads every public
+   - `python3 -I scripts/ci/check-docs.py samples --live` exits 0. It reads every public
      tutorial and how-to the same way and compares each Kotlin code block with its region
      in the `:samples` module (`samples/kotlin`), which CI compiles. A changed block, a
      block with no region, or a region with no block is a finding: fix the page or the
@@ -53,8 +53,9 @@ maintainer. Record the results as a comment on the release card.
      match.
    - The release's draft pages are ready to publish at the tag.
 4. **Empty-module guard.** `./gradlew publishToMavenLocal -Ptessera.skipSigning=true` is
-   green locally, and every module that declares a target produces an artifact (CI
-   `publish · smoke` runs the same command; do not rely on memory of it). The same
+   green locally, and every module that declares a target produces an artifact (the CI
+   check `Product · Maven artifacts complete and usable` runs the same command; do not
+   rely on memory of it). The same
    job's Maven smoke step (`samples/maven-smoke`: a plain Maven build imports the BOM
    and compiles against the root `tessera-mrz-core`) is green on the release commit.
 5. **ABI baselines.** `checkKotlinAbi` is green against the committed dumps for every
@@ -86,7 +87,7 @@ maintainer. Record the results as a comment on the release card.
     with `TESSERA_LOCAL_XCFRAMEWORK=1` on a simulator (pass the tessera-swift path and a
     simulator name as arguments if the defaults do not fit). It takes several minutes and
     restores any existing local framework on exit.
-11. **KB and doc links.** `python3 -I scripts/kb-linkcheck.py --quiet --allow-internal`
+11. **KB and doc links.** `python3 -I scripts/ci/kb-linkcheck.py --quiet --allow-internal`
     exits 0. Drop `--allow-internal` once TES-169 and TES-178 are closed; then no public
     page may link into the internal KB.
 

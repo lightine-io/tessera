@@ -1,0 +1,100 @@
+# The build setup the check.yml jobs share: JDK 21, and as asked the Android SDK platform, the
+# pinned Xcode with the Kotlin/Native and OpenSSL caches, then Gradle. One copy instead of one per
+# job (TES-396). release.yml and docs-site.yml keep their own copies: the publishing path is
+# changed on its own, never as a side effect of a CI tidy-up.
+#
+# How a composite action works (GitHub docs, "Metadata syntax reference", runs for composite
+# actions, read 2026-11-29): a `run` step must name its `shell`; `if` works per step; `uses` may
+# call other actions; inputs are read through the `inputs` context and are always strings, so a
+# yes/no input is compared with 'true'. A local action is read from the checkout, so
+# actions/checkout must run before `uses: ./.github/actions/setup-build`.
+#
+# Every action is pinned to a full commit SHA with a trailing `# vX.Y.Z` comment, as in check.yml.
+
+name: Set up the build
+description: JDK 21, optionally the Android SDK platform and the pinned Xcode with its caches, then Gradle.
+
+inputs:
+  android-sdk:
+    description: "'true' to make sure the Android SDK platform the build compiles against is installed."
+    required: false
+    default: "false"
+  xcode-version:
+    description: "macOS jobs: the Xcode to select (for example 26.4.1). Also turns on the Kotlin/Native and OpenSSL caches. Empty on Linux."
+    required: false
+    default: ""
+  gradle-cache-read-only:
+    description: "'true' to read the Gradle cache without writing it (pull requests); 'false' lets main write fresh entries."
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Select the pinned Xcode
+      if: inputs.xcode-version != ''
+      shell: bash
+      env:
+        XCODE_VERSION: ${{ inputs.xcode-version }}
+      run: |
+        XC="/Applications/Xcode_${XCODE_VERSION}.app"
+        if [ ! -d "$XC" ]; then
+          echo "::error::$XC is missing on this runner image; no fallback to another Xcode."
+          exit 1
+        fi
+        sudo xcode-select -s "$XC"
+        xcodebuild -version
+
+    - name: Set up JDK 21
+      uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+      with:
+        distribution: temurin
+        java-version: '21'
+
+    # Kotlin/Native keeps its toolchain (a bundled LLVM + libffi, ~1.4 GB) and downloaded
+    # platform dependencies under ~/.konan. Without this cache every run re-downloads them.
+    # The toolchain version tracks the Kotlin version, so the version catalog is the cache key;
+    # restore-keys lets a Kotlin bump fall back to the previous toolchain while it re-provisions.
+    - name: Restore the Kotlin/Native toolchain cache
+      if: inputs.xcode-version != ''
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.konan
+        key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+        restore-keys: konan-${{ runner.os }}-
+
+    # ubuntu-latest ships the Android SDK (ANDROID_SDK_ROOT set) with recent platforms preinstalled
+    # - including the compileSdk used here, whose platform directory and sdkmanager package id are
+    # `android-37.0` (API 37, Android 17 - stable/GA 2026-06-16, ADR-017). The `.0` is Android's
+    # finalized minor-version scheme, not a preview marker (source.properties: CodeName empty,
+    # PreviewSdkInt=0). So this is normally a no-op; the guarded install is only a fallback for a
+    # runner image that lacks android-37.0. Using the preinstalled sdkmanager keeps CI on first-party
+    # actions only (no third-party setup-android action on the supply chain). AGP resolves build-tools.
+    # publishToMavenLocal (macOS) builds every module's Android target too, so it asks for this as well.
+    - name: Make sure Android SDK platform 37 is installed
+      if: inputs.android-sdk == 'true'
+      shell: bash
+      run: |
+        SDKMANAGER="$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+        echo "--- platforms present ---"; ls -1 "$ANDROID_SDK_ROOT/platforms" 2>/dev/null || echo "(none)"
+        if [ ! -d "$ANDROID_SDK_ROOT/platforms/android-37.0" ]; then
+          # `yes` feeds the license prompts; its broken-pipe on the reader's exit is harmless, hence 2>/dev/null.
+          yes 2>/dev/null | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" --install "platforms;android-37.0"
+        fi
+
+    # emrtd-core's iOS targets link OpenSSL's libcrypto, built from the pinned, checksum-checked
+    # source by scripts/build-openssl-ios.sh (about a minute per slice). The cache keeps the built
+    # slices; the script's own stamp skips the build when the restored output matches its inputs.
+    # The key holds the script (the pin and the build options) and the Xcode version.
+    - name: Restore the OpenSSL build cache
+      if: inputs.xcode-version != ''
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: emrtd-core/build/openssl
+        key: openssl-${{ runner.os }}-xcode-${{ inputs.xcode-version }}-${{ hashFiles('scripts/build-openssl-ios.sh') }}
+
+    - name: Set up Gradle
+      uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      with:
+        # Read-only cache for PR runs; main runs may write fresh entries.
+        cache-read-only: ${{ inputs.gradle-cache-read-only }}

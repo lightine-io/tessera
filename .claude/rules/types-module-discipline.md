@@ -16,5 +16,5 @@ name is the contract.
 - A type that needs a factory gets it on its companion. Shared non-type code gets its
   own module, never an exception here.
 
-CI (`repo · rules`) fails on a top-level `fun`, `val`, or `var` under `types/src/`.
+CI (`Change · repository rules hold`) fails on a top-level `fun`, `val`, or `var` under `types/src/`.
 The namespace-object case has no check; it is on you.

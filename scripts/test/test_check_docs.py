@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for scripts/check-docs.py. Hermetic: every case builds a throwaway folder.
+"""Tests for scripts/ci/check-docs.py. Hermetic: every case builds a throwaway folder.
 
 Run: python3 -I scripts/test/test_check_docs.py
 Fixture text that the repo-wide pointer check would flag is built from pieces.
@@ -15,7 +15,7 @@ import textwrap
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SPEC = importlib.util.spec_from_file_location("check_docs", os.path.join(HERE, "..", "check-docs.py"))
+SPEC = importlib.util.spec_from_file_location("check_docs", os.path.join(HERE, "..", "ci", "check-docs.py"))
 cd = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(cd)
 

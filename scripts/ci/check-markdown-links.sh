@@ -2,7 +2,7 @@
 # Verify every clickable markdown link in committed docs resolves to a
 # file (or directory) a fresh cloner can actually see.
 #
-# Companion: scripts/check-docs.py pointers checks backticked file names,
+# Companion: scripts/ci/check-docs.py pointers checks backticked file names,
 # paths into the retired docs folder, and CLAUDE.md section names.
 #
 # This script uses `git ls-files` as ground truth, so a link to a file that
