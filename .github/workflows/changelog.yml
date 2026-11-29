@@ -15,7 +15,8 @@ name: Changelog
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    # `edited`: a corrected title is checked again at once, without re-running the build.
+    types: [opened, synchronize, reopened, edited, labeled, unlabeled]
 
 permissions:
   contents: read
@@ -46,6 +47,34 @@ jobs:
             {
               echo "### ❌ failed: Change · changelog entry or label"
               echo "This pull request does not change CHANGELOG.md. Add an entry under [Unreleased], or apply the \`no-changelog\` label when nothing ships and say why in the description."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+  # The title becomes the squash commit on main, and the board sync finds the card by it
+  # (TES-400). A title edit re-runs only this workflow, not the build.
+  title:
+    name: Change · title names the card
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the title check
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/ci
+          persist-credentials: false
+
+      - name: Check the title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if bash scripts/ci/check-pr-title.sh; then
+            echo "### ✅ passed: Change · title names the card" >> "$GITHUB_STEP_SUMMARY"
+          else
+            {
+              echo "### ❌ failed: Change · title names the card"
+              echo "The title must read \`type(scope): subject (TES-123)\` and be 100 characters or fewer. Edit the title; this check runs again by itself."
             } >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
