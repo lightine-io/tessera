@@ -6,9 +6,11 @@ example) gets one branch and one PR at the end.
 
 ## Branch
 
-- `feature/`, `fix/`, `docs/`, or `chore/` (the kind of change) plus the issue key, off
-  `origin/main`: `git fetch origin && git checkout -b fix/TES-198 origin/main`. Outside
-  contributors use the GitHub issue number: `fix/123`.
+- `feature/`, `fix/`, `docs/`, or `chore/` (the kind of change), then the card id in
+  capitals, then an optional lower-case slug, off `origin/main`:
+  `git fetch origin && git checkout -b fix/TES-198-short-name origin/main`. The board sync
+  finds the card by the id in capitals. Outside contributors use the GitHub issue number:
+  `fix/123`.
 - CI (`Change · repository rules hold`) fails any other name; Dependabot's branches are
   exempt.
 - A Claude Code worktree starts on `claude/<random>`: rename it before pushing
@@ -46,6 +48,8 @@ ruleset); the maintainer signs them with SSH. Commits an AI session makes end wi
 with the body filled from `.github/pull_request_template.md`. The PR title, or the commit
 title for a one-commit PR, becomes the squash commit. The `TES-n` lets the board follow
 the PR; outside contributors use the GitHub issue number `#n`.
+CI (`Change · title names the card`) checks the pattern and a length of 100 characters or
+fewer; editing the title runs it again. Dependabot's titles are exempt.
 
 ## Merge
 
