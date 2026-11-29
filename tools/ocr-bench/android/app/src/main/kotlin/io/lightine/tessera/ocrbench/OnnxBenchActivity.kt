@@ -36,7 +36,11 @@ class OnnxBenchActivity : Activity() {
         val loadMillis = (System.nanoTime() - loadStart) / 1_000_000
         // PaddleOCR keeps the character list in the model's metadata, one character per line;
         // class 0 is the CTC blank, and the last class is the space.
-        val chars = listOf("") + session.metadata.customMetadata.getValue("character").split("\n") + listOf(" ")
+        val chars =
+            listOf("") +
+                session.metadata.customMetadata
+                    .getValue("character")
+                    .split("\n") + listOf(" ")
         val inputName = session.inputNames.first()
         val rows = StringBuilder()
         var count = 0
@@ -52,31 +56,34 @@ class OnnxBenchActivity : Activity() {
             val pixels = IntArray(scaledWidth * h)
             scaled.getPixels(pixels, 0, scaledWidth, 0, 0, scaledWidth, h)
             val data = FloatArray(3 * h * w) // right padding stays 0, the normalized mid-grey
-            for (y in 0 until h) for (x in 0 until scaledWidth) {
-                val p = pixels[y * scaledWidth + x]
-                val r = (p shr 16) and 0xFF
-                val g = (p shr 8) and 0xFF
-                val b = p and 0xFF
-                data[0 * h * w + y * w + x] = (b / 255f - 0.5f) / 0.5f // BGR
-                data[1 * h * w + y * w + x] = (g / 255f - 0.5f) / 0.5f
-                data[2 * h * w + y * w + x] = (r / 255f - 0.5f) / 0.5f
-            }
-            val started = System.nanoTime()
-            val raw = OnnxTensor.createTensor(env, FloatBuffer.wrap(data), longArrayOf(1, 3, h.toLong(), w.toLong())).use { input ->
-                session.run(mapOf(inputName to input)).use { out ->
-                    @Suppress("UNCHECKED_CAST")
-                    val logits = (out[0].value as Array<Array<FloatArray>>)[0]
-                    val text = StringBuilder()
-                    var previous = 0
-                    for (step in logits) {
-                        var best = 0
-                        for (i in step.indices) if (step[i] > step[best]) best = i
-                        if (best != 0 && best != previous) text.append(chars[best])
-                        previous = best
-                    }
-                    text.toString()
+            for (y in 0 until h) {
+                for (x in 0 until scaledWidth) {
+                    val p = pixels[y * scaledWidth + x]
+                    val r = (p shr 16) and 0xFF
+                    val g = (p shr 8) and 0xFF
+                    val b = p and 0xFF
+                    data[0 * h * w + y * w + x] = (b / 255f - 0.5f) / 0.5f // BGR
+                    data[1 * h * w + y * w + x] = (g / 255f - 0.5f) / 0.5f
+                    data[2 * h * w + y * w + x] = (r / 255f - 0.5f) / 0.5f
                 }
             }
+            val started = System.nanoTime()
+            val raw =
+                OnnxTensor.createTensor(env, FloatBuffer.wrap(data), longArrayOf(1, 3, h.toLong(), w.toLong())).use { input ->
+                    session.run(mapOf(inputName to input)).use { out ->
+                        @Suppress("UNCHECKED_CAST")
+                        val logits = (out[0].value as Array<Array<FloatArray>>)[0]
+                        val text = StringBuilder()
+                        var previous = 0
+                        for (step in logits) {
+                            var best = 0
+                            for (i in step.indices) if (step[i] > step[best]) best = i
+                            if (best != 0 && best != previous) text.append(chars[best])
+                            previous = best
+                        }
+                        text.toString()
+                    }
+                }
             inferNanos += System.nanoTime() - started
             val filtered = raw.uppercase().filter { it in 'A'..'Z' || it in '0'..'9' || it == '<' }
             for ((variant, text) in listOf("raw" to raw, "filtered" to filtered)) {
