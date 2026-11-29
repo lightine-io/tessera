@@ -23,7 +23,7 @@
 # Needs the YOUTRACK_TOKEN repo secret: a YouTrack permanent token whose account can
 # update TES issues. Rotate it with the other credentials.
 
-name: youtrack sync
+name: Board sync
 
 on:
   pull_request:
@@ -31,14 +31,14 @@ on:
   # The release workflow creates the GitHub Release with GITHUB_TOKEN, which starts no other
   # workflow, so the trigger is the finished release run itself.
   workflow_run:
-    workflows: [release]
+    workflows: [Release]
     types: [completed]
 
 permissions: {}
 
 jobs:
   sync-stage:
-    name: board · stage sync
+    name: Board · card follows the pull request
     runs-on: ubuntu-latest
     # Same-repo PRs only: fork PRs carry no secrets and do not drive the board.
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
@@ -91,7 +91,7 @@ jobs:
           fi
 
   mark-released:
-    name: board · mark released
+    name: Board · released cards marked
     runs-on: ubuntu-latest
     # A successful release run started by a version tag push; head_branch is the tag name.
     if: >-

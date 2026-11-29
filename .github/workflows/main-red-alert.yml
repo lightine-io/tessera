@@ -6,7 +6,7 @@
 # Trigger: the finished check.yml run itself, on pushes to main only. A pull request's red check is
 # its author's business and is shown on the pull request.
 
-name: main red alert
+name: Main red alert
 
 on:
   workflow_run:
@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   alert:
-    name: main · red alert
+    name: Main · red check reported
     runs-on: ubuntu-latest
     timeout-minutes: 5
     if: github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'schedule'

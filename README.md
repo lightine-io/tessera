@@ -2,7 +2,7 @@
 
 [![Maven Central](https://img.shields.io/maven-central/v/io.lightine.tessera/tessera-bom?label=Maven%20Central)](https://central.sonatype.com/artifact/io.lightine.tessera/tessera-bom)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![CI](https://github.com/lightine-io/tessera/actions/workflows/check.yml/badge.svg)](https://github.com/lightine-io/tessera/actions/workflows/check.yml)
+[![Main](https://img.shields.io/github/actions/workflow/status/lightine-io/tessera/check.yml?branch=main&label=main)](https://github.com/lightine-io/tessera/actions/workflows/check.yml?query=branch%3Amain)
 
 Tessera is a free, open-source SDK that reads, validates, and generates the data in the MRZ (machine-readable zone) of passports, ID cards, and visas, and, as experimental API, the data on a passport's chip over NFC. It runs on Android, iOS, and the JVM. It reports what it read and checked; your app decides what to do with that. The SDK never says a document is valid or genuine: there is no `isValid`, and a result with no failures means only that the checks it ran passed.
 

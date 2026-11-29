@@ -6,7 +6,7 @@
 # Idempotent: skips if an open issue with the marker label already exists.
 # No checkout needed: `gh` operates via the API.
 
-name: cadence reminder
+name: Dependency cadence reminder
 
 on:
   schedule:
@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   remind:
-    name: open cadence checkpoint issue
+    name: Reminder · dependency cadence issue opened
     runs-on: ubuntu-latest
     steps:
       - name: Create the checkpoint issue (if none open)

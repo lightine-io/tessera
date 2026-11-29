@@ -18,7 +18,7 @@
 #
 # Fails soft without the YOUTRACK_TOKEN secret (forks): YouTrack is never a dependency.
 
-name: board check
+name: Board check
 
 on:
   schedule:
@@ -31,7 +31,7 @@ permissions:
 
 jobs:
   count:
-    name: board · limits and aging
+    name: Board · limits and aging hold
     runs-on: ubuntu-latest
     steps:
       # The filters for required content live in scripts/ci/ so they can be tested.

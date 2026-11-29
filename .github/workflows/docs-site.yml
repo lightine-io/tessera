@@ -8,7 +8,7 @@
 # SDK platform, and Dokka resolves each module's source sets. Every action is pinned to a full
 # commit SHA with a version comment (supply-chain hardening), matching release.yml.
 
-name: docs-site
+name: Docs site
 
 on:
   push:
@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   build:
-    name: docs-site · build
+    name: Docs site · built
     runs-on: macos-26
     steps:
       - name: Checkout
@@ -77,7 +77,7 @@ jobs:
           path: build/dokka/html
 
   deploy:
-    name: docs-site · deploy
+    name: Docs site · deployed
     needs: build
     runs-on: ubuntu-latest
     permissions:

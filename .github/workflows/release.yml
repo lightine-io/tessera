@@ -23,7 +23,7 @@
 # Every action is pinned to a full commit SHA with a version comment (supply-chain hardening),
 # matching .github/workflows/check.yml.
 
-name: release
+name: Release
 
 on:
   push:
@@ -55,7 +55,7 @@ jobs:
   # reviewer is the manual go/no-go gate, and the signing + Sonatype secrets unlock only after that
   # approval (the environment + secrets are configured in repo settings before the first real tag).
   release:
-    name: release · publish
+    name: Release · published
     if: github.event_name == 'push'
     runs-on: macos-26
     environment: release
@@ -311,7 +311,7 @@ jobs:
   # Dry-run — manual only. Validates the pipeline WITHOUT publishing: no environment, no secrets, no
   # release. Proves the build/package/checksum path and that the publish task graph resolves.
   dry-run:
-    name: release · dry-run
+    name: Release · dry run passes
     if: github.event_name == 'workflow_dispatch'
     runs-on: macos-26
     steps:

@@ -16,7 +16,7 @@
 # First-party actions only (GitHub + Gradle Foundation), matching check.yml's
 # supply-chain stance — no third-party scanner enters the build.
 
-name: dependency submission
+name: Dependency graph
 
 on:
   push:
@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   dependency-submission:
-    name: dependency graph
+    name: Dependencies · graph submitted
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
