@@ -57,3 +57,9 @@ strategy is written down.
 `gh pr view <n> --json state --jq .state` (expect `MERGED`). GitHub deletes the remote
 branch; delete the local one (`git branch -d <branch>`). Remove a finished worktree from
 the main checkout: `git worktree remove .claude/worktrees/<name>`.
+
+After the merge, `check` runs again on `main`. A red run there opens an issue labelled
+`main-red` by itself (`main-red-alert.yml`) and the issue closes when `main` is green again.
+While that issue is open, fix `main` or run the failed job again before merging anything else:
+every new pull request would start from a broken base. tessera-swift has no such alert yet
+(TES-399): look at its check on `main` after a merge there.
