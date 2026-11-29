@@ -1,16 +1,18 @@
-# Opens an issue when the `check` workflow ends red on main, comments on it while main stays red,
-# and closes it when main is green again (scripts/main-red-alert.sh). A red main went unseen for
+# Opens an issue when the `Pull request and main` workflow (check.yml) ends red on main, comments on it while main stays red,
+# and closes it when main is green again (scripts/ci/main-red-alert.sh). A red main went unseen for
 # hours (TES-386); now it reaches the owner as a GitHub notification and the Kanban meeting as an
 # open issue, with no one having to remember to look (TES-395).
 #
-# Trigger: the finished `check` run itself, on pushes to main only. A pull request's red check is
+# Trigger: the finished check.yml run itself, on pushes to main only. A pull request's red check is
 # its author's business and is shown on the pull request.
 
 name: main red alert
 
 on:
   workflow_run:
-    workflows: [check]
+    # A workflow_run trigger matches the workflow's NAME (GitHub docs, workflow syntax, on.workflow_run):
+    # rename check.yml's `name:` and this line together.
+    workflows: ["Pull request and main"]
     types: [completed]
     branches: [main]
 
@@ -33,7 +35,7 @@ jobs:
       - name: Check out the alert script
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          sparse-checkout: scripts
+          sparse-checkout: scripts/ci
           persist-credentials: false
 
       - name: Open, update or close the main-red issue
@@ -48,4 +50,4 @@ jobs:
           FAILED_JOBS=$(gh run view "$RUN_ID" -R "$REPO" --json jobs \
             --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out") | .name' 2>/dev/null || true)
           export FAILED_JOBS
-          bash scripts/main-red-alert.sh
+          bash scripts/ci/main-red-alert.sh

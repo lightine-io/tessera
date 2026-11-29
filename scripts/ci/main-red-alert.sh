@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Keeps one GitHub issue in step with the `check` workflow on main (TES-395, TES-386): a red run
+# Keeps one GitHub issue in step with the `Pull request and main` workflow (check.yml) on main (TES-395, TES-386): a red run
 # opens the issue, or adds a comment to the one already open; the next green run closes it. Nobody
 # has to remember to look at main after a merge, and the Kanban meeting picks the issue up.
 #
@@ -29,14 +29,14 @@ case "$CONCLUSION" in
     jobs="${FAILED_JOBS:-}"
     [ -n "$jobs" ] || jobs="(no job name reported)"
     jobs_md=$(printf '%s\n' "$jobs" | sed 's/^/- /')
-    text="The \`check\` workflow ended $CONCLUSION on main at $short.
+    text="The \`Pull request and main\` workflow ended $CONCLUSION on main at $short.
 
 Failed:
 $jobs_md
 
 Run: $RUN_URL
 
-Find out whether it is a defect or a refused download, then fix it or run it again. This issue closes by itself when \`check\` is green on main again."
+Find out whether it is a defect or a refused download, then fix it or run it again. This issue closes by itself when that workflow is green on main again."
     if [ -n "$open_issue" ]; then
       "$gh_cmd" issue comment "$open_issue" -R "$REPO" --body "$text"
       echo "Main is still red: commented on #$open_issue."

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Tests for scripts/gradle-network-retry.sh with a fake gradlew. Hermetic: throwaway folder, no
+# Tests for scripts/ci/gradle-network-retry.sh with a fake gradlew. Hermetic: throwaway folder, no
 # network, no waiting. Run: bash scripts/test/gradle-network-retry.test.sh
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-script="$here/../gradle-network-retry.sh"
+script="$here/../ci/gradle-network-retry.sh"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 fail=0
@@ -28,7 +28,7 @@ EOF
 check() { # check <name> <behaviours> <expected exit> <expected runs> [text the output must contain]
   fake "$2"
   set +e
-  out="$(GRADLEW="$tmp/gradlew" GRADLE_NETWORK_RETRY_WAITS="0 0" bash "$script" check 2>&1)"
+  out="$(GRADLEW="$tmp/gradlew" GRADLE_NETWORK_RETRY_WAITS="0 0" GITHUB_STEP_SUMMARY= bash "$script" check 2>&1)"
   code=$?
   set -e
   runs="$(cat "$tmp/runs")"
@@ -44,5 +44,19 @@ check "a refused download runs again" "refused ok" 0 2 "Download refused, ran ag
 check "refused twice, then passes" "refused refused ok" 0 3
 check "refused on every run stops after three" "refused refused refused refused" 1 3 "Download refused::"
 check "a defect after a retry is returned" "refused defect" 1 2
+
+# On CI the job summary gets one line per retry, and nothing when there was no retry.
+summary() { # summary <name> <behaviours> <expected lines in the summary>
+  fake "$2"
+  : > "$tmp/summary"
+  GRADLEW="$tmp/gradlew" GRADLE_NETWORK_RETRY_WAITS="0 0" GITHUB_STEP_SUMMARY="$tmp/summary" \
+    bash "$script" check > /dev/null 2>&1 || true
+  lines="$(grep -c 'ran `./gradlew check` again' "$tmp/summary" || true)"
+  [ "$lines" = "$3" ] || { echo "  FAIL: $1: $lines summary lines, expected $3"; fail=1; }
+}
+summary "no retry, no summary line" "ok" 0
+summary "a defect adds no summary line" "defect" 0
+summary "one retry, one summary line" "refused ok" 1
+summary "two retries, two summary lines" "refused refused ok" 2
 
 [ "$fail" -eq 0 ] && echo "gradle-network-retry: all passed." || exit 1

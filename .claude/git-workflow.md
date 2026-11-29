@@ -9,16 +9,21 @@ example) gets one branch and one PR at the end.
 - `feature/`, `fix/`, `docs/`, or `chore/` (the kind of change) plus the issue key, off
   `origin/main`: `git fetch origin && git checkout -b fix/TES-198 origin/main`. Outside
   contributors use the GitHub issue number: `fix/123`.
-- CI (`repo · rules`) fails any other name; Dependabot's branches are exempt.
+- CI (`Change · repository rules hold`) fails any other name; Dependabot's branches are
+  exempt.
 - A Claude Code worktree starts on `claude/<random>`: rename it before pushing
   (`git branch -m <new-name>`).
 
 ## Before you push
 
-- `./gradlew spotlessApply check`.
+- `./gradlew spotlessApply`, then `bash scripts/ci/local-check.sh`: it runs what the Linux
+  CI jobs run (the repository rules and their tests, `./gradlew check`, and the Android
+  tasks when an Android SDK is set up), stops at the first failure, and prints the command
+  that repeats it. `rules`, `jvm` or `android` as its argument runs one part. The macOS
+  checks (iOS, Maven artifacts) run on CI only.
 - `CHANGELOG.md` entry under `[Unreleased]` (Keep a Changelog groups), or the
-  `no-changelog` label when nothing ships. CI `changelog · entry present` checks for
-  one or the other; the label also tells the board the issue is Done at merge.
+  `no-changelog` label when nothing ships. CI `Change · changelog entry or label` checks
+  for one or the other; the label also tells the board the issue is Done at merge.
   The entry is for people who use the SDK: plain words, no issue ids (`TES-n`), and no links
   to private issues or internal decision records. The issue id stays in the PR title and
   the commit; links to public KB pages and to GitHub issues and PRs are fine.
@@ -44,10 +49,22 @@ the PR; outside contributors use the GitHub issue number `#n`.
 
 ## Merge
 
-Required checks (branch protection on `main`): `build & test · JVM`,
-`build & test · Android`, `build & test · iOS`, `publish · smoke (empty-module guard)`,
-`changelog · entry present`, `repo · rules`. `board · stage sync` is advisory. When a
-workflow adds or renames a check, update the protection and this list in the same PR.
+Required checks (branch protection on `main`): `Ready to merge` and
+`Change · changelog entry or label`. `Ready to merge` (in `check.yml`) needs every
+pull-request job of that workflow and fails when any of them failed or was cancelled, so a
+new job there is required as soon as it is added, with no change to branch protection. The
+changelog check lives in its own workflow (it re-runs on a label change), so it is required
+on its own. `board · stage sync` is advisory. When a required check is renamed, update the
+protection and this list in the same PR, and switch the protection only once that PR's new
+checks are green, right before merging it.
+
+Until the protection is switched (TES-396), it still requires the six old names:
+`build & test · JVM`, `build & test · Android`, `build & test · iOS`,
+`publish · smoke (empty-module guard)`, `changelog · entry present`, `repo · rules`.
+
+Every run ends with a summary on its run page: `Ready to merge` gives the verdict, a table
+of the checks and the failing tests by name; each job adds its own steps and the local
+command that repeats it.
 
 **Strategy: squash merge.** Rebase merge is allowed for a PR whose commits each stand
 alone. Merge commits are off in the repository settings. This is the only place the
@@ -58,7 +75,7 @@ strategy is written down.
 branch; delete the local one (`git branch -d <branch>`). Remove a finished worktree from
 the main checkout: `git worktree remove .claude/worktrees/<name>`.
 
-After the merge, `check` runs again on `main`. A red run there opens an issue labelled
+After the merge, the `Pull request and main` workflow (`check.yml`) runs again on `main`. A red run there opens an issue labelled
 `main-red` by itself (`main-red-alert.yml`) and the issue closes when `main` is green again.
 While that issue is open, fix `main` or run the failed job again before merging anything else:
 every new pull request would start from a broken base. tessera-swift has no such alert yet

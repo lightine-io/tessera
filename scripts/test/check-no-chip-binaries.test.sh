@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Tests for scripts/check-no-chip-binaries.sh. Run: bash scripts/test/check-no-chip-binaries.test.sh
+# Tests for scripts/ci/check-no-chip-binaries.sh. Run: bash scripts/test/check-no-chip-binaries.test.sh
 set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-script="$here/../check-no-chip-binaries.sh"
+script="$here/../ci/check-no-chip-binaries.sh"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 fail=0
 expect() { # expect <code> <label>

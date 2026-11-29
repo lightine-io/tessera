@@ -47,7 +47,7 @@ Threat model for reading methods: <https://lightine.youtrack.cloud/articles/TES-
 ## What already runs mechanically
 
 GitHub secret scanning with push protection (every push), the MRZ guard in CI
-(`repo · rules`), Dependabot alerts on the submitted dependency graph, and a local
+(`Change · repository rules hold`), Dependabot alerts on the submitted dependency graph, and a local
 private-term scan on the maintainer's machine. You are the contextual layer on top; if
 you find a gap a cheap CI check could close, recommend it.
 

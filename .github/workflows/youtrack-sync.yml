@@ -9,7 +9,7 @@
 # that ships nothing leaves it there: an opened PR does not pull it back to Review, and a
 # merged `no-changelog` PR does not send it to Done past the release step.
 #
-# Why `no-changelog` is the Done signal: the required `changelog · entry present` check
+# Why `no-changelog` is the Done signal: the required `Change · changelog entry or label` check
 # already forces every PR to either touch CHANGELOG.md or carry this label. CHANGELOG.md
 # is the record of what ships, so "no entry" means "no shipped artifact": process, CI,
 # and docs-only changes (CLAUDE.md "Pointer table", the stage line). The signal is in the

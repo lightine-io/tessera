@@ -3,7 +3,7 @@
 no logs. Python 3 stdlib only. Reads files, writes nothing, needs no network and no secret.
 
 Run from the repo root: `python3 -I scripts/check-no-network-or-logging.py [--root DIR] [--swift DIR]`.
-Rule home: CLAUDE.md "Safety invariants". Runs in PR CI (`repo · rules`).
+Rule home: CLAUDE.md "Safety invariants". Runs in PR CI (`Change · repository rules hold`).
 
 Scans Kotlin main source sets only: every `*/src/*Main/**/*.kt` (commonMain, jvmMain, androidMain,
 iosMain, appleMain, nativeMain). Test source sets, build
@@ -29,7 +29,7 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-_spec = importlib.util.spec_from_file_location("check_docs", os.path.join(HERE, "check-docs.py"))
+_spec = importlib.util.spec_from_file_location("check_docs", os.path.join(HERE, "ci", "check-docs.py"))
 _cd = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_cd)
 mask_source = _cd.mask_source  # blanks comments and string literals, keeps newlines

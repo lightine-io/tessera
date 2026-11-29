@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Link check for the public YouTrack KB plus repo markdown (read-only, stdlib only, anonymous, no credentials).
-Usage: python3 -I scripts/kb-linkcheck.py [--quiet] [--allow-internal] [FILE.md ...]  (default files: README, CONTRIBUTING, SECURITY, CHANGELOG).
+Usage: python3 -I scripts/ci/kb-linkcheck.py [--quiet] [--allow-internal] [FILE.md ...]  (default files: README, CONTRIBUTING, SECURITY, CHANGELOG).
 It walks the public KB from TES-A-3 down childArticles; if a child list hits the API cap of 50, use --ids TES-A-3,TES-A-16 or --range 1-120 (they replace the walk).
 Output is a Markdown table (source, link text, target, result) and a summary line; --quiet prints only failures and the summary.
 Exit 1 on a dead or wrong-anchor link, and on a "not public" link unless --allow-internal; exit 2 if the check could not run.
@@ -25,7 +25,7 @@ TIMEOUT = 30
 WORKERS = 8
 UA = {"User-Agent": "tessera-kb-linkcheck/1.0 (+read-only)"}
 DEFAULT_FILES = ["README.md", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md"]
-REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PLACEHOLDER_HOSTS = ("example.com", "example.org", "example.net", "localhost", "127.0.0.1", "0.0.0.0")
 
 OK, DEAD, NOT_PUBLIC, REDIRECT, WRONG_ANCHOR, SKIPPED = (
