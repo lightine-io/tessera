@@ -1,3 +1,7 @@
+# Every Gradle run below goes through scripts/gradle-network-retry.sh: when Maven Central refuses
+# or drops a download (HTTP 429 on GitHub's shared runners), it waits minutes and runs again, with a
+# warning on the run page; any other failure is returned at once (TES-395).
+#
 # Continuous integration: runs `./gradlew check` on every PR to main and on
 # every push to main. This workflow exists so the branch-protection rule
 # "Require status checks to pass before merging" has something meaningful to
@@ -82,7 +86,7 @@ jobs:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
       - name: Run gradle check
-        run: ./gradlew check
+        run: bash scripts/gradle-network-retry.sh check
 
   android-compile:
     name: build & test · Android
@@ -140,7 +144,7 @@ jobs:
       # `checkKotlinAbi` inside the `check` job: since Kotlin 2.4.20 abiValidation dumps the AGP-KMP
       # android target (api/android/<module>.api), so no separate android ABI step runs here.
       - name: Compile Android targets, check Android API levels, run Android host tests, verify ML Kit bundled model
-        run: ./gradlew compileAndroidMain lintAndroidMain :mrz-camera:testAndroidHostTest :mrz-camera-ui:testAndroidHostTest :types:testAndroidHostTest :mrz-core:testAndroidHostTest :telemetry:testAndroidHostTest :mrz-ocr-core:testAndroidHostTest :emrtd-core:testAndroidHostTest :emrtd-nfc:testAndroidHostTest :mrz-camera:verifyMlKitBundledModel
+        run: bash scripts/gradle-network-retry.sh compileAndroidMain lintAndroidMain :mrz-camera:testAndroidHostTest :mrz-camera-ui:testAndroidHostTest :types:testAndroidHostTest :mrz-core:testAndroidHostTest :telemetry:testAndroidHostTest :mrz-ocr-core:testAndroidHostTest :emrtd-core:testAndroidHostTest :emrtd-nfc:testAndroidHostTest :mrz-camera:verifyMlKitBundledModel
 
   # Empty-module release guard (TES-43 pre-0.5.0 item; the v0.2.0 incident class, PR #154):
   # a module that DECLARES a Kotlin/Native target but produces no klib fails its
@@ -214,7 +218,7 @@ jobs:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
       - name: Publish all modules to the local Maven repo (unsigned)
-        run: ./gradlew publishToMavenLocal -Ptessera.skipSigning=true
+        run: bash scripts/gradle-network-retry.sh publishToMavenLocal -Ptessera.skipSigning=true
 
       # Maven smoke (TES-179, TES-204): a plain Maven project imports the BOM just published,
       # depends on the ROOT tessera-mrz-core with no version, and compiles a Java class that
@@ -300,7 +304,7 @@ jobs:
       # :mrz-camera-ios:checkOpenSslSymbolClash links an app that has its own OpenSSL next to the
       # framework and fails on duplicate symbols (the framework hides the OpenSSL it embeds).
       - name: Compile iOS targets, run simulator tests, assemble the XCFramework, check iOS ABI and OpenSSL symbols
-        run: ./gradlew iosSimulatorArm64Test compileKotlinIosArm64 :mrz-camera-ios:assembleTesseraCoreDebugXCFramework :mrz-camera-ios:checkTesseraFrameworkHeader :mrz-camera-ios:checkKotlinAbi :emrtd-nfc-ios:checkKotlinAbi :emrtd-core:checkKotlinAbi :mrz-camera-ios:checkOpenSslSymbolClash
+        run: bash scripts/gradle-network-retry.sh iosSimulatorArm64Test compileKotlinIosArm64 :mrz-camera-ios:assembleTesseraCoreDebugXCFramework :mrz-camera-ios:checkTesseraFrameworkHeader :mrz-camera-ios:checkKotlinAbi :emrtd-nfc-ios:checkKotlinAbi :emrtd-core:checkKotlinAbi :mrz-camera-ios:checkOpenSslSymbolClash
 
       # The framework supports iOS 15: it must not need, at link time, an Objective-C class that
       # a newer iOS added (the 1.0.0 framework needed one from iOS 26.4, TES-366).
@@ -335,6 +339,7 @@ jobs:
           python3 -I scripts/test/test_check_docs.py
           python3 -I scripts/test/test_check_no_network_or_logging.py
           bash scripts/test/session-banner.test.sh
+          bash scripts/test/gradle-network-retry.test.sh
           bash scripts/test/board-check-filters.test.sh
           bash scripts/test/stop-handoff-check.test.sh
           bash scripts/test/private-content-scan.test.sh
