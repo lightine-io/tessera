@@ -9,6 +9,7 @@
 # commit SHA with a version comment (supply-chain hardening), matching release.yml.
 
 name: Docs site
+run-name: "Docs site · ${{ github.ref_name }}"
 
 on:
   push:

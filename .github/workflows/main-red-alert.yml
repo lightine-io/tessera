@@ -7,6 +7,7 @@
 # its author's business and is shown on the pull request.
 
 name: Main red alert
+run-name: "Main red alert · main run ${{ github.event.workflow_run.conclusion }}"
 
 on:
   workflow_run:

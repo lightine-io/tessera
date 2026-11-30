@@ -6,6 +6,7 @@
 # No checkout needed: `gh` operates via the API.
 
 name: Release reminder
+run-name: "Release reminder · ${{ github.event_name == 'schedule' && 'weekly run' || 'manual run' }}"
 
 on:
   schedule:

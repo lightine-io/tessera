@@ -17,6 +17,7 @@
 # supply-chain stance — no third-party scanner enters the build.
 
 name: Dependency graph
+run-name: "Dependency graph · push to ${{ github.ref_name }}"
 
 on:
   push:

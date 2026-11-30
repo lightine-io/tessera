@@ -24,6 +24,7 @@
 # update TES issues. Rotate it with the other credentials.
 
 name: Board sync
+run-name: "Board sync · ${{ github.event_name == 'pull_request' && format('#{0} {1}', github.event.pull_request.number, github.event.action) || 'after a release' }}"
 
 on:
   pull_request:

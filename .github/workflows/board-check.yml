@@ -19,6 +19,7 @@
 # Fails soft without the YOUTRACK_TOKEN secret (forks): YouTrack is never a dependency.
 
 name: Board check
+run-name: "Board check · ${{ github.event_name == 'schedule' && 'weekly run' || 'manual run' }}"
 
 on:
   schedule:
