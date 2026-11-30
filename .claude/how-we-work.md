@@ -124,7 +124,7 @@ Dependency alerts (Dependabot) are read at the Kanban meeting. An alert in a shi
 
 | Review | When | Covers |
 |---|---|---|
-| Service delivery review and retrospective | After every release | The flow: lead time from Next to Done (Delivered minus Committed), items delivered, WIP, blocked and aging items, and the blocked reasons counted by kind; the fitness thresholds (design, step 1); the health indicators, counted from the board: share of PRs that are process work (30% or less), share of new issues that are failure demand (20% or less), stage changes recorded on the day (90% or more), owner corrections per session from the card comments (0 to 1); what to change in these rules. It ends with one concrete action to improve the flow, written in New |
+| Service delivery review and retrospective | After every release | The flow: lead time from Next to Done (Delivered minus Committed), items delivered, WIP, blocked and aging items, and the blocked reasons counted by kind; the fitness thresholds ([design](https://lightine.youtrack.cloud/articles/TES-A-175), step 1, internal KB); the health indicators, counted from the board: share of PRs that are process work (30% or less), share of new issues that are failure demand (20% or less), stage changes recorded on the day (90% or more), owner corrections per session from the card comments (0 to 1); what to change in these rules. It ends with one concrete action to improve the flow, written in New |
 | Strategy review | When a goal is reached | The next goal; the Fixed Date cards for the coming months |
 
 ## Changing these rules
