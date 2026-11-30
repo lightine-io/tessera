@@ -24,6 +24,7 @@
 # matching .github/workflows/check.yml.
 
 name: Release
+run-name: "Release · ${{ github.event_name == 'push' && github.ref_name || inputs.dry_run && format('dry run on {0}', github.ref_name) || format('manual run on {0}', github.ref_name) }}"
 
 on:
   push:

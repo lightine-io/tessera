@@ -48,6 +48,7 @@
 # rename both together.
 
 name: Pull request and main
+run-name: "Pull request and main · ${{ github.event_name == 'pull_request' && format('#{0}', github.event.pull_request.number) || github.event_name == 'schedule' && 'weekly run' || github.event_name == 'workflow_dispatch' && format('manual run on {0}', github.ref_name) || format('push to {0}', github.ref_name) }}"
 
 on:
   pull_request:

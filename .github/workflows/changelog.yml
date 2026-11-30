@@ -12,6 +12,7 @@
 # Action pinned to a full commit SHA per the repo convention (see check.yml header).
 
 name: Changelog
+run-name: "Changelog · #${{ github.event.pull_request.number }}"
 
 on:
   pull_request:
