@@ -20,9 +20,10 @@ composeCompiler {
 }
 
 kotlin {
-    // Chip reading is experimental; the pages tell readers to opt in once in the build script.
+    // Chip reading and the one-call camera read are experimental; the pages tell readers to opt in once in the build script.
     compilerOptions {
         optIn.add("io.lightine.tessera.types.ExperimentalTesseraChipApi")
+        optIn.add("io.lightine.tessera.types.ExperimentalTesseraCameraApi")
     }
 
     // Kotlin pages cover the JVM and Android: the core how-tos compile on the JVM target
