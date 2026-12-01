@@ -22,7 +22,6 @@ import io.lightine.tessera.mrz.generation.GenerationResult
 import io.lightine.tessera.mrz.generation.MrzGenerator
 import io.lightine.tessera.mrz.parsing.MrzParser
 import io.lightine.tessera.mrz.parsing.ParseResult
-import io.lightine.tessera.types.ExperimentalTesseraCameraApi
 import io.lightine.tessera.types.vocabulary.DocumentCategory
 import io.lightine.tessera.types.vocabulary.Sex
 import kotlinx.datetime.LocalDate
@@ -58,7 +57,6 @@ import kotlin.time.Instant
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
-@OptIn(ExperimentalTesseraCameraApi::class)
 class AcceptedDocumentTypesTest {
     @get:Rule
     val composeRule = createComposeRule()
