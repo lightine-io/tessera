@@ -139,8 +139,9 @@ public class CameraXMrzReadHandle internal constructor() : MrzCameraReadHandle {
      * the like; `null` once the read has ended, or when the scanner could not be made.
      *
      * The read begins on the next turn of the main loop, not inside `start`, and calls the scanner's `start` only
-     * then. So, on the main thread, a call to `enablePreview` right after `start` returns is early enough. Do not close the scanner: the
-     * read does, at the ending.
+     * then. So, on the main thread, a call to `enablePreview` right after `start` returns is early enough.
+     * Arm the preview only when your screen draws [CameraXMrzScanner.surfaceRequest]: the camera waits for that
+     * surface, and no frame is analysed until it has one. Do not close the scanner: the read does, at the ending.
      */
     public val scanner: CameraXMrzScanner? get() = ownedScanner as? CameraXMrzScanner
 

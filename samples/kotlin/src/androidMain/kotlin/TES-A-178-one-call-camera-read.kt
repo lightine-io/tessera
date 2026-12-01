@@ -79,9 +79,8 @@ class ReadActivity : ComponentActivity() {
         if (current != null && !current.isEnded) return
         // The read makes its own scanner, closes it at the ending, and ends as Cancelled when this activity is destroyed.
         val handle = CameraXMrzRead.start(this, this, readObserver)
-        // The read begins on the next turn of the main loop, so this line is early enough.
-        // A viewfinder then draws handle.scanner?.surfaceRequest; see the page on the live preview.
-        handle.scanner?.enablePreview()
+        // For a live preview call handle.scanner?.enablePreview() here, and draw its surfaceRequest:
+        // with a preview that nobody draws, the camera gives no frame. See the page on the live preview.
         read = handle
     }
 }
