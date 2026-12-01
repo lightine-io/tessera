@@ -4,6 +4,7 @@ import io.lightine.tessera.mrz.generation.GenerationResult
 import io.lightine.tessera.mrz.generation.MrzGenerator
 import io.lightine.tessera.mrz.parsing.MrzParser
 import io.lightine.tessera.mrz.parsing.ParseResult
+import io.lightine.tessera.types.ExperimentalTesseraCameraApi
 import io.lightine.tessera.types.vocabulary.DocumentCategory
 import io.lightine.tessera.types.vocabulary.Sex
 import kotlinx.datetime.LocalDate
@@ -19,6 +20,7 @@ import kotlin.time.Instant
  * project's fictional specimen person (issuer UTO): a TD3 passport, a TD1 ID card, and a TD1 whose type code
  * starts with a digit, which has no broad category.
  */
+@OptIn(ExperimentalTesseraCameraApi::class)
 class NotAcceptedKindTest {
     private val referenceTime = Instant.parse("2026-05-04T12:00:00Z")
     private val all = DocumentCategory.entries.toSet()

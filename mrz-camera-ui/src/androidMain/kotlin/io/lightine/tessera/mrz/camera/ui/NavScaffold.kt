@@ -1,5 +1,6 @@
 // @Composable functions are PascalCase by Compose convention — see the note in MrzScannerScreen.kt.
 @file:Suppress("ktlint:standard:function-naming")
+@file:OptIn(ExperimentalTesseraCameraApi::class)
 
 package io.lightine.tessera.mrz.camera.ui
 
@@ -32,6 +33,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.lightine.tessera.types.ExperimentalTesseraCameraApi
 import kotlin.time.Duration
 
 // The shared navigation scaffold (TES-71) that ties every reading method together: a Material 3 Scaffold with

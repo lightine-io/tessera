@@ -210,6 +210,88 @@ public final class io/lightine/tessera/mrz/camera/GeoLocation {
 public abstract interface annotation class io/lightine/tessera/mrz/camera/InternalTesseraApi : java/lang/annotation/Annotation {
 }
 
+public final class io/lightine/tessera/mrz/camera/MrzCameraRead {
+	public static final field INSTANCE Lio/lightine/tessera/mrz/camera/MrzCameraRead;
+	public static final fun start (Lio/lightine/tessera/mrz/camera/MrzCameraScanner;Lio/lightine/tessera/mrz/camera/MrzCameraReadObserver;Lio/lightine/tessera/mrz/camera/MrzCameraReadSettings;Lkotlinx/coroutines/CoroutineDispatcher;)Lio/lightine/tessera/mrz/camera/MrzCameraReadHandle;
+	public static final fun start (Lio/lightine/tessera/mrz/camera/MrzCameraScanner;Lio/lightine/tessera/mrz/camera/MrzCameraReadObserver;Lkotlinx/coroutines/CoroutineDispatcher;)Lio/lightine/tessera/mrz/camera/MrzCameraReadHandle;
+	public static synthetic fun start$default (Lio/lightine/tessera/mrz/camera/MrzCameraScanner;Lio/lightine/tessera/mrz/camera/MrzCameraReadObserver;Lio/lightine/tessera/mrz/camera/MrzCameraReadSettings;Lkotlinx/coroutines/CoroutineDispatcher;ILjava/lang/Object;)Lio/lightine/tessera/mrz/camera/MrzCameraReadHandle;
+}
+
+public abstract class io/lightine/tessera/mrz/camera/MrzCameraReadEnding {
+}
+
+public final class io/lightine/tessera/mrz/camera/MrzCameraReadEnding$CameraFailed : io/lightine/tessera/mrz/camera/MrzCameraReadEnding {
+	public final fun getError ()Lio/lightine/tessera/mrz/camera/CameraError;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/lightine/tessera/mrz/camera/MrzCameraReadEnding$Cancelled : io/lightine/tessera/mrz/camera/MrzCameraReadEnding {
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/lightine/tessera/mrz/camera/MrzCameraReadEnding$Complete : io/lightine/tessera/mrz/camera/MrzCameraReadEnding {
+	public final fun getDecoded ()Lio/lightine/tessera/mrz/camera/MrzScanResult$Decoded;
+	public final fun getDocument ()Lio/lightine/tessera/mrz/model/MrzDocument;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/lightine/tessera/mrz/camera/MrzCameraReadEnding$Partial : io/lightine/tessera/mrz/camera/MrzCameraReadEnding {
+	public final fun getDecoded ()Lio/lightine/tessera/mrz/camera/MrzScanResult$Decoded;
+	public final fun getDocument ()Lio/lightine/tessera/mrz/model/MrzDocument;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/lightine/tessera/mrz/camera/MrzCameraReadEnding$TimedOut : io/lightine/tessera/mrz/camera/MrzCameraReadEnding {
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class io/lightine/tessera/mrz/camera/MrzCameraReadHandle {
+	public abstract fun cancel ()V
+	public abstract fun isEnded ()Z
+}
+
+public abstract interface class io/lightine/tessera/mrz/camera/MrzCameraReadObserver {
+	public abstract fun onEnding (Lio/lightine/tessera/mrz/camera/MrzCameraReadEnding;)V
+	public abstract fun onUpdate (Lio/lightine/tessera/mrz/camera/MrzCameraReadUpdate;)V
+}
+
+public final class io/lightine/tessera/mrz/camera/MrzCameraReadSettings {
+	public static final field Companion Lio/lightine/tessera/mrz/camera/MrzCameraReadSettings$Companion;
+	public static final field NO_LIMIT J
+	public fun <init> ()V
+	public fun <init> (I)V
+	public fun <init> (IJ)V
+	public fun <init> (IJLjava/util/Set;)V
+	public synthetic fun <init> (IJLjava/util/Set;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getAcceptedDocumentTypes ()Ljava/util/Set;
+	public final fun getAgreeingFrames ()I
+	public final fun getTimeoutMillis ()J
+	public final fun toBuilder ()Lio/lightine/tessera/mrz/camera/MrzCameraReadSettings$Builder;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/lightine/tessera/mrz/camera/MrzCameraReadSettings$Builder {
+	public fun <init> ()V
+	public final fun acceptedDocumentTypes (Ljava/util/Set;)Lio/lightine/tessera/mrz/camera/MrzCameraReadSettings$Builder;
+	public final fun agreeingFrames (I)Lio/lightine/tessera/mrz/camera/MrzCameraReadSettings$Builder;
+	public final fun build ()Lio/lightine/tessera/mrz/camera/MrzCameraReadSettings;
+	public final fun noTimeout ()Lio/lightine/tessera/mrz/camera/MrzCameraReadSettings$Builder;
+	public final fun timeoutMillis (J)Lio/lightine/tessera/mrz/camera/MrzCameraReadSettings$Builder;
+}
+
+public final class io/lightine/tessera/mrz/camera/MrzCameraReadSettings$Companion {
+}
+
+public final class io/lightine/tessera/mrz/camera/MrzCameraReadUpdate {
+	public final fun getAgreement ()I
+	public final fun getError ()Lio/lightine/tessera/mrz/camera/CameraError;
+	public final fun getFramesAnalysed ()I
+	public final fun getNotAccepted ()Lio/lightine/tessera/mrz/camera/NotAcceptedKind;
+	public final fun getQuality ()Lio/lightine/tessera/mrz/camera/ScanQuality;
+	public final fun getThreshold ()I
+	public fun toString ()Ljava/lang/String;
+}
+
 public abstract interface class io/lightine/tessera/mrz/camera/MrzCameraScanner {
 	public abstract fun getResults ()Lkotlinx/coroutines/flow/Flow;
 	public abstract fun start ()V

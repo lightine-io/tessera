@@ -1,5 +1,6 @@
 // @Composable functions are PascalCase by Compose convention — see the note in MrzScannerScreen.kt.
 @file:Suppress("ktlint:standard:function-naming")
+@file:OptIn(ExperimentalTesseraCameraApi::class)
 
 package io.lightine.tessera.mrz.camera.ui
 
@@ -37,6 +38,7 @@ import io.lightine.tessera.mrz.camera.RecognizedText
 import io.lightine.tessera.mrz.camera.ScanQuality
 import io.lightine.tessera.mrz.parsing.ManualMrzReader
 import io.lightine.tessera.mrz.parsing.ParseResult
+import io.lightine.tessera.types.ExperimentalTesseraCameraApi
 import io.lightine.tessera.types.vocabulary.DocumentCategory
 import kotlin.time.Clock
 import kotlin.time.Instant

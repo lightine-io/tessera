@@ -119,6 +119,8 @@ kotlin {
         // getByName (not the typed accessor): the androidHostTest source set is registered by
         // withHostTest {} above, but the Kotlin-DSL typed accessor is not generated on the same run that
         // first enables it, so reference it by name.
+        // The tests build the screen's internal states, whose types carry the experimental camera mark.
+        getByName("androidHostTest").languageSettings.optIn("io.lightine.tessera.types.ExperimentalTesseraCameraApi")
         getByName("androidHostTest").dependencies {
             implementation(kotlin("test"))
             // Host-side Compose UI testing: the compose test rule + semantics matchers, the test-only

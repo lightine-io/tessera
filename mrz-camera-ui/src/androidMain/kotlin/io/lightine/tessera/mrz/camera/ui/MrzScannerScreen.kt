@@ -3,6 +3,7 @@
 // Spotless's ktlint step does not reliably pass the editorconfig `ignore_when_annotated_with` value
 // through, and forcing it via editorConfigOverride perturbs the code-style baseline for other modules.
 @file:Suppress("ktlint:standard:function-naming")
+@file:OptIn(ExperimentalTesseraCameraApi::class)
 
 package io.lightine.tessera.mrz.camera.ui
 
@@ -109,6 +110,7 @@ import io.lightine.tessera.mrz.camera.SavedImageReadingAcknowledgement
 import io.lightine.tessera.mrz.camera.mlKitSavedImageRecognizer
 import io.lightine.tessera.mrz.camera.notAcceptedKind
 import io.lightine.tessera.mrz.parsing.ParseResult
+import io.lightine.tessera.types.ExperimentalTesseraCameraApi
 import io.lightine.tessera.types.vocabulary.DocumentCategory
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow

@@ -1,3 +1,6 @@
+public abstract interface annotation class io/lightine/tessera/types/ExperimentalTesseraCameraApi : java/lang/annotation/Annotation {
+}
+
 public abstract interface annotation class io/lightine/tessera/types/ExperimentalTesseraChipApi : java/lang/annotation/Annotation {
 }
 

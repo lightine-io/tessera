@@ -1,6 +1,7 @@
 package io.lightine.tessera.mrz.camera
 
 import io.lightine.tessera.mrz.parsing.ParseResult
+import io.lightine.tessera.types.ExperimentalTesseraCameraApi
 import io.lightine.tessera.types.vocabulary.DocumentCategory
 
 /**
@@ -14,8 +15,11 @@ import io.lightine.tessera.types.vocabulary.DocumentCategory
  * May gain members in a later release: an exhaustive `when` over it then stops compiling until the new
  * member is handled.
  *
+ * Experimental: see [ExperimentalTesseraCameraApi].
+ *
  * @since 1.2.0
  */
+@ExperimentalTesseraCameraApi
 public sealed interface NotAcceptedKind {
     /**
      * The reading is of [category], a kind the accepted set does not include.
@@ -61,8 +65,11 @@ public sealed interface NotAcceptedKind {
  * @param decoded the reading to judge.
  * @param acceptedDocumentTypes the categories the app accepts.
  * @return the refusal, or `null` when the reading is accepted or did not parse.
+ * Experimental: see [ExperimentalTesseraCameraApi].
+ *
  * @since 1.2.0
  */
+@ExperimentalTesseraCameraApi
 public fun notAcceptedKind(
     decoded: MrzScanResult.Decoded,
     acceptedDocumentTypes: Set<DocumentCategory>,
