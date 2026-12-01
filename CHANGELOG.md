@@ -14,6 +14,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - **A helper that prints SDK events to the log** (`tessera-logging`, Kotlin on JVM and Android). `LoggingTelemetrySink` is a telemetry sink for debugging: register it with `TelemetrySinkRegistry.register(LoggingTelemetrySink())` and each SDK event is printed as one line, the event name followed by the event's own text, to Logcat on Android or to standard output on the JVM. It is opt-in: the SDK itself still never logs. The module had no content before. On iOS the same helper is `TesseraLogging`, a separate product of the Swift package that an app adds on purpose; the iOS framework holds no log-writing code.
+- **Swift creates the camera scanner in one short call** (the iOS `Tessera` product). `AVCaptureMrzScanner()` uses the back camera, the SDK's own text recognizer and the telemetry sink you registered; `AVCaptureMrzScanner(position:mode:)` picks the camera as an `AVCaptureDevice.Position` and the parsing mode. The mode defaults to `.strict`, as in Kotlin; for a live camera `.lenient` usually reads more, because the recognizer can put a space inside an MRZ line. The full initializer stays for your own recognizer or sink.
 
 ### Changed
 
