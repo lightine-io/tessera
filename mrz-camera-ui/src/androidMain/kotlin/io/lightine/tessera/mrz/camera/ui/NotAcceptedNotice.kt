@@ -1,5 +1,6 @@
 // @Composable functions are PascalCase by Compose convention — see the note in MrzScannerScreen.kt.
 @file:Suppress("ktlint:standard:function-naming")
+@file:OptIn(ExperimentalTesseraCameraApi::class)
 
 package io.lightine.tessera.mrz.camera.ui
 
@@ -29,6 +30,7 @@ import io.lightine.tessera.mrz.camera.MrzScanResult
 import io.lightine.tessera.mrz.camera.NotAcceptedKind
 import io.lightine.tessera.mrz.camera.notAcceptedKind
 import io.lightine.tessera.mrz.parsing.ParseResult
+import io.lightine.tessera.types.ExperimentalTesseraCameraApi
 import io.lightine.tessera.types.vocabulary.DocumentCategory
 
 // TES-103: the app's intake rule (MrzScannerConfig.acceptedDocumentTypes). A reading whose category is not in

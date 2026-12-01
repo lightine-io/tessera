@@ -9,6 +9,7 @@ import io.lightine.tessera.mrz.camera.NotAcceptedKind
 import io.lightine.tessera.mrz.camera.RecognizedLine
 import io.lightine.tessera.mrz.camera.RecognizedText
 import io.lightine.tessera.mrz.parsing.ParseResult
+import io.lightine.tessera.types.ExperimentalTesseraCameraApi
 import io.lightine.tessera.types.vocabulary.DocumentCategory
 import org.junit.Rule
 import org.junit.Test
@@ -35,6 +36,7 @@ import kotlin.test.assertTrue
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
+@OptIn(ExperimentalTesseraCameraApi::class)
 class ScannerUiStateSaverTest {
     @get:Rule
     val composeRule = createComposeRule()

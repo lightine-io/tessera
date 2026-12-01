@@ -1,8 +1,11 @@
+@file:OptIn(ExperimentalTesseraCameraApi::class)
+
 package io.lightine.tessera.mrz.camera.ui
 
 import io.lightine.tessera.mrz.camera.MrzScanResult
 import io.lightine.tessera.mrz.camera.NotAcceptedKind
 import io.lightine.tessera.mrz.camera.RecognizedText
+import io.lightine.tessera.types.ExperimentalTesseraCameraApi
 
 /**
  * The screen the default scanner UI is currently showing - the single state the flow ([ScannerFlow])

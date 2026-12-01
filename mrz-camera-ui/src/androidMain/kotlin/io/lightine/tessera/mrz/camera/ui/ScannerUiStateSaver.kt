@@ -1,7 +1,10 @@
+@file:OptIn(ExperimentalTesseraCameraApi::class)
+
 package io.lightine.tessera.mrz.camera.ui
 
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.listSaver
+import io.lightine.tessera.types.ExperimentalTesseraCameraApi
 
 // TES-240: document data stays in memory only. The flow's full uiState (and the manual-entry draft) lives in
 // a `retain`ed holder (ScannerFlowState.kt), which survives a configuration change (rotation, font-scale,

@@ -6,6 +6,10 @@
 // - Show declarations: true
 
 // Library unique name: <io.lightine.tessera:types>
+open annotation class io.lightine.tessera.types/ExperimentalTesseraCameraApi : kotlin/Annotation { // io.lightine.tessera.types/ExperimentalTesseraCameraApi|null[0]
+    constructor <init>() // io.lightine.tessera.types/ExperimentalTesseraCameraApi.<init>|<init>(){}[0]
+}
+
 open annotation class io.lightine.tessera.types/ExperimentalTesseraChipApi : kotlin/Annotation { // io.lightine.tessera.types/ExperimentalTesseraChipApi|null[0]
     constructor <init>() // io.lightine.tessera.types/ExperimentalTesseraChipApi.<init>|<init>(){}[0]
 }

@@ -64,6 +64,18 @@ abstract fun interface <#A: in kotlin/Any?> io.lightine.tessera.mrz.camera/MrzTe
     abstract suspend fun recognize(#A): io.lightine.tessera.mrz.camera/RecognizedText // io.lightine.tessera.mrz.camera/MrzTextRecognizer.recognize|recognize(1:0){}[0]
 }
 
+abstract interface io.lightine.tessera.mrz.camera/MrzCameraReadHandle { // io.lightine.tessera.mrz.camera/MrzCameraReadHandle|null[0]
+    abstract val isEnded // io.lightine.tessera.mrz.camera/MrzCameraReadHandle.isEnded|{}isEnded[0]
+        abstract fun <get-isEnded>(): kotlin/Boolean // io.lightine.tessera.mrz.camera/MrzCameraReadHandle.isEnded.<get-isEnded>|<get-isEnded>(){}[0]
+
+    abstract fun cancel() // io.lightine.tessera.mrz.camera/MrzCameraReadHandle.cancel|cancel(){}[0]
+}
+
+abstract interface io.lightine.tessera.mrz.camera/MrzCameraReadObserver { // io.lightine.tessera.mrz.camera/MrzCameraReadObserver|null[0]
+    abstract fun onEnding(io.lightine.tessera.mrz.camera/MrzCameraReadEnding) // io.lightine.tessera.mrz.camera/MrzCameraReadObserver.onEnding|onEnding(io.lightine.tessera.mrz.camera.MrzCameraReadEnding){}[0]
+    abstract fun onUpdate(io.lightine.tessera.mrz.camera/MrzCameraReadUpdate) // io.lightine.tessera.mrz.camera/MrzCameraReadObserver.onUpdate|onUpdate(io.lightine.tessera.mrz.camera.MrzCameraReadUpdate){}[0]
+}
+
 abstract interface io.lightine.tessera.mrz.camera/MrzCameraScanner { // io.lightine.tessera.mrz.camera/MrzCameraScanner|null[0]
     abstract val results // io.lightine.tessera.mrz.camera/MrzCameraScanner.results|{}results[0]
         abstract fun <get-results>(): kotlinx.coroutines.flow/Flow<io.lightine.tessera.mrz.camera/MrzScanResult> // io.lightine.tessera.mrz.camera/MrzCameraScanner.results.<get-results>|<get-results>(){}[0]
@@ -390,6 +402,52 @@ final class io.lightine.tessera.mrz.camera/GeoLocation { // io.lightine.tessera.
     final fun toString(): kotlin/String // io.lightine.tessera.mrz.camera/GeoLocation.toString|toString(){}[0]
 }
 
+final class io.lightine.tessera.mrz.camera/MrzCameraReadSettings { // io.lightine.tessera.mrz.camera/MrzCameraReadSettings|null[0]
+    constructor <init>(kotlin/Int = ..., kotlin/Long = ..., kotlin.collections/Set<io.lightine.tessera.types.vocabulary/DocumentCategory> = ...) // io.lightine.tessera.mrz.camera/MrzCameraReadSettings.<init>|<init>(kotlin.Int;kotlin.Long;kotlin.collections.Set<io.lightine.tessera.types.vocabulary.DocumentCategory>){}[0]
+
+    final val acceptedDocumentTypes // io.lightine.tessera.mrz.camera/MrzCameraReadSettings.acceptedDocumentTypes|{}acceptedDocumentTypes[0]
+        final fun <get-acceptedDocumentTypes>(): kotlin.collections/Set<io.lightine.tessera.types.vocabulary/DocumentCategory> // io.lightine.tessera.mrz.camera/MrzCameraReadSettings.acceptedDocumentTypes.<get-acceptedDocumentTypes>|<get-acceptedDocumentTypes>(){}[0]
+    final val agreeingFrames // io.lightine.tessera.mrz.camera/MrzCameraReadSettings.agreeingFrames|{}agreeingFrames[0]
+        final fun <get-agreeingFrames>(): kotlin/Int // io.lightine.tessera.mrz.camera/MrzCameraReadSettings.agreeingFrames.<get-agreeingFrames>|<get-agreeingFrames>(){}[0]
+    final val timeoutMillis // io.lightine.tessera.mrz.camera/MrzCameraReadSettings.timeoutMillis|{}timeoutMillis[0]
+        final fun <get-timeoutMillis>(): kotlin/Long // io.lightine.tessera.mrz.camera/MrzCameraReadSettings.timeoutMillis.<get-timeoutMillis>|<get-timeoutMillis>(){}[0]
+
+    final fun toBuilder(): io.lightine.tessera.mrz.camera/MrzCameraReadSettings.Builder // io.lightine.tessera.mrz.camera/MrzCameraReadSettings.toBuilder|toBuilder(){}[0]
+    final fun toString(): kotlin/String // io.lightine.tessera.mrz.camera/MrzCameraReadSettings.toString|toString(){}[0]
+
+    final class Builder { // io.lightine.tessera.mrz.camera/MrzCameraReadSettings.Builder|null[0]
+        constructor <init>() // io.lightine.tessera.mrz.camera/MrzCameraReadSettings.Builder.<init>|<init>(){}[0]
+
+        final fun acceptedDocumentTypes(kotlin.collections/Set<io.lightine.tessera.types.vocabulary/DocumentCategory>): io.lightine.tessera.mrz.camera/MrzCameraReadSettings.Builder // io.lightine.tessera.mrz.camera/MrzCameraReadSettings.Builder.acceptedDocumentTypes|acceptedDocumentTypes(kotlin.collections.Set<io.lightine.tessera.types.vocabulary.DocumentCategory>){}[0]
+        final fun agreeingFrames(kotlin/Int): io.lightine.tessera.mrz.camera/MrzCameraReadSettings.Builder // io.lightine.tessera.mrz.camera/MrzCameraReadSettings.Builder.agreeingFrames|agreeingFrames(kotlin.Int){}[0]
+        final fun build(): io.lightine.tessera.mrz.camera/MrzCameraReadSettings // io.lightine.tessera.mrz.camera/MrzCameraReadSettings.Builder.build|build(){}[0]
+        final fun noTimeout(): io.lightine.tessera.mrz.camera/MrzCameraReadSettings.Builder // io.lightine.tessera.mrz.camera/MrzCameraReadSettings.Builder.noTimeout|noTimeout(){}[0]
+        final fun timeoutMillis(kotlin/Long): io.lightine.tessera.mrz.camera/MrzCameraReadSettings.Builder // io.lightine.tessera.mrz.camera/MrzCameraReadSettings.Builder.timeoutMillis|timeoutMillis(kotlin.Long){}[0]
+    }
+
+    final object Companion { // io.lightine.tessera.mrz.camera/MrzCameraReadSettings.Companion|null[0]
+        final const val NO_LIMIT // io.lightine.tessera.mrz.camera/MrzCameraReadSettings.Companion.NO_LIMIT|{}NO_LIMIT[0]
+            final fun <get-NO_LIMIT>(): kotlin/Long // io.lightine.tessera.mrz.camera/MrzCameraReadSettings.Companion.NO_LIMIT.<get-NO_LIMIT>|<get-NO_LIMIT>(){}[0]
+    }
+}
+
+final class io.lightine.tessera.mrz.camera/MrzCameraReadUpdate { // io.lightine.tessera.mrz.camera/MrzCameraReadUpdate|null[0]
+    final val agreement // io.lightine.tessera.mrz.camera/MrzCameraReadUpdate.agreement|{}agreement[0]
+        final fun <get-agreement>(): kotlin/Int // io.lightine.tessera.mrz.camera/MrzCameraReadUpdate.agreement.<get-agreement>|<get-agreement>(){}[0]
+    final val error // io.lightine.tessera.mrz.camera/MrzCameraReadUpdate.error|{}error[0]
+        final fun <get-error>(): io.lightine.tessera.mrz.camera/CameraError? // io.lightine.tessera.mrz.camera/MrzCameraReadUpdate.error.<get-error>|<get-error>(){}[0]
+    final val framesAnalysed // io.lightine.tessera.mrz.camera/MrzCameraReadUpdate.framesAnalysed|{}framesAnalysed[0]
+        final fun <get-framesAnalysed>(): kotlin/Int // io.lightine.tessera.mrz.camera/MrzCameraReadUpdate.framesAnalysed.<get-framesAnalysed>|<get-framesAnalysed>(){}[0]
+    final val notAccepted // io.lightine.tessera.mrz.camera/MrzCameraReadUpdate.notAccepted|{}notAccepted[0]
+        final fun <get-notAccepted>(): io.lightine.tessera.mrz.camera/NotAcceptedKind? // io.lightine.tessera.mrz.camera/MrzCameraReadUpdate.notAccepted.<get-notAccepted>|<get-notAccepted>(){}[0]
+    final val quality // io.lightine.tessera.mrz.camera/MrzCameraReadUpdate.quality|{}quality[0]
+        final fun <get-quality>(): io.lightine.tessera.mrz.camera/ScanQuality? // io.lightine.tessera.mrz.camera/MrzCameraReadUpdate.quality.<get-quality>|<get-quality>(){}[0]
+    final val threshold // io.lightine.tessera.mrz.camera/MrzCameraReadUpdate.threshold|{}threshold[0]
+        final fun <get-threshold>(): kotlin/Int // io.lightine.tessera.mrz.camera/MrzCameraReadUpdate.threshold.<get-threshold>|<get-threshold>(){}[0]
+
+    final fun toString(): kotlin/String // io.lightine.tessera.mrz.camera/MrzCameraReadUpdate.toString|toString(){}[0]
+}
+
 final class io.lightine.tessera.mrz.camera/MrzCandidate { // io.lightine.tessera.mrz.camera/MrzCandidate|null[0]
     constructor <init>(kotlin.collections/List<kotlin/String>, io.lightine.tessera.mrz.parsing/ParseResult, kotlin.collections/List<io.lightine.tessera.mrz.camera/CharacterDisambiguation>) // io.lightine.tessera.mrz.camera/MrzCandidate.<init>|<init>(kotlin.collections.List<kotlin.String>;io.lightine.tessera.mrz.parsing.ParseResult;kotlin.collections.List<io.lightine.tessera.mrz.camera.CharacterDisambiguation>){}[0]
     constructor <init>(kotlin.collections/List<kotlin/String>, io.lightine.tessera.mrz.parsing/ParseResult, kotlin.collections/List<io.lightine.tessera.mrz.camera/CharacterDisambiguation>, io.lightine.tessera.mrz.camera/MrzFillerPadding?) // io.lightine.tessera.mrz.camera/MrzCandidate.<init>|<init>(kotlin.collections.List<kotlin.String>;io.lightine.tessera.mrz.parsing.ParseResult;kotlin.collections.List<io.lightine.tessera.mrz.camera.CharacterDisambiguation>;io.lightine.tessera.mrz.camera.MrzFillerPadding?){}[0]
@@ -523,6 +581,45 @@ final class io.lightine.tessera.mrz.camera/ScanQuality { // io.lightine.tessera.
     final fun equals(kotlin/Any?): kotlin/Boolean // io.lightine.tessera.mrz.camera/ScanQuality.equals|equals(kotlin.Any?){}[0]
     final fun hashCode(): kotlin/Int // io.lightine.tessera.mrz.camera/ScanQuality.hashCode|hashCode(){}[0]
     final fun toString(): kotlin/String // io.lightine.tessera.mrz.camera/ScanQuality.toString|toString(){}[0]
+}
+
+sealed class io.lightine.tessera.mrz.camera/MrzCameraReadEnding { // io.lightine.tessera.mrz.camera/MrzCameraReadEnding|null[0]
+    final class CameraFailed : io.lightine.tessera.mrz.camera/MrzCameraReadEnding { // io.lightine.tessera.mrz.camera/MrzCameraReadEnding.CameraFailed|null[0]
+        final val error // io.lightine.tessera.mrz.camera/MrzCameraReadEnding.CameraFailed.error|{}error[0]
+            final fun <get-error>(): io.lightine.tessera.mrz.camera/CameraError // io.lightine.tessera.mrz.camera/MrzCameraReadEnding.CameraFailed.error.<get-error>|<get-error>(){}[0]
+
+        final fun toString(): kotlin/String // io.lightine.tessera.mrz.camera/MrzCameraReadEnding.CameraFailed.toString|toString(){}[0]
+    }
+
+    final class Cancelled : io.lightine.tessera.mrz.camera/MrzCameraReadEnding { // io.lightine.tessera.mrz.camera/MrzCameraReadEnding.Cancelled|null[0]
+        final fun toString(): kotlin/String // io.lightine.tessera.mrz.camera/MrzCameraReadEnding.Cancelled.toString|toString(){}[0]
+    }
+
+    final class Complete : io.lightine.tessera.mrz.camera/MrzCameraReadEnding { // io.lightine.tessera.mrz.camera/MrzCameraReadEnding.Complete|null[0]
+        final val decoded // io.lightine.tessera.mrz.camera/MrzCameraReadEnding.Complete.decoded|{}decoded[0]
+            final fun <get-decoded>(): io.lightine.tessera.mrz.camera/MrzScanResult.Decoded // io.lightine.tessera.mrz.camera/MrzCameraReadEnding.Complete.decoded.<get-decoded>|<get-decoded>(){}[0]
+        final val document // io.lightine.tessera.mrz.camera/MrzCameraReadEnding.Complete.document|{}document[0]
+            final fun <get-document>(): io.lightine.tessera.mrz.model/MrzDocument // io.lightine.tessera.mrz.camera/MrzCameraReadEnding.Complete.document.<get-document>|<get-document>(){}[0]
+
+        final fun toString(): kotlin/String // io.lightine.tessera.mrz.camera/MrzCameraReadEnding.Complete.toString|toString(){}[0]
+    }
+
+    final class Partial : io.lightine.tessera.mrz.camera/MrzCameraReadEnding { // io.lightine.tessera.mrz.camera/MrzCameraReadEnding.Partial|null[0]
+        final val decoded // io.lightine.tessera.mrz.camera/MrzCameraReadEnding.Partial.decoded|{}decoded[0]
+            final fun <get-decoded>(): io.lightine.tessera.mrz.camera/MrzScanResult.Decoded // io.lightine.tessera.mrz.camera/MrzCameraReadEnding.Partial.decoded.<get-decoded>|<get-decoded>(){}[0]
+        final val document // io.lightine.tessera.mrz.camera/MrzCameraReadEnding.Partial.document|{}document[0]
+            final fun <get-document>(): io.lightine.tessera.mrz.model/MrzDocument // io.lightine.tessera.mrz.camera/MrzCameraReadEnding.Partial.document.<get-document>|<get-document>(){}[0]
+
+        final fun toString(): kotlin/String // io.lightine.tessera.mrz.camera/MrzCameraReadEnding.Partial.toString|toString(){}[0]
+    }
+
+    final class TimedOut : io.lightine.tessera.mrz.camera/MrzCameraReadEnding { // io.lightine.tessera.mrz.camera/MrzCameraReadEnding.TimedOut|null[0]
+        final fun toString(): kotlin/String // io.lightine.tessera.mrz.camera/MrzCameraReadEnding.TimedOut.toString|toString(){}[0]
+    }
+}
+
+final object io.lightine.tessera.mrz.camera/MrzCameraRead { // io.lightine.tessera.mrz.camera/MrzCameraRead|null[0]
+    final fun start(io.lightine.tessera.mrz.camera/MrzCameraScanner, io.lightine.tessera.mrz.camera/MrzCameraReadObserver, io.lightine.tessera.mrz.camera/MrzCameraReadSettings = ..., kotlinx.coroutines/CoroutineDispatcher): io.lightine.tessera.mrz.camera/MrzCameraReadHandle // io.lightine.tessera.mrz.camera/MrzCameraRead.start|start(io.lightine.tessera.mrz.camera.MrzCameraScanner;io.lightine.tessera.mrz.camera.MrzCameraReadObserver;io.lightine.tessera.mrz.camera.MrzCameraReadSettings;kotlinx.coroutines.CoroutineDispatcher){}[0]
 }
 
 final fun <#A: kotlin/Any?> (io.lightine.tessera.mrz.camera/MrzFrameAnalyzer<#A>).io.lightine.tessera.mrz.camera/scan(kotlinx.coroutines.flow/Flow<#A>, kotlin/Function1<#A, kotlin/Unit> = ..., kotlin/Function1<kotlin/Throwable, io.lightine.tessera.mrz.camera/CameraError?> = ...): kotlinx.coroutines.flow/Flow<io.lightine.tessera.mrz.camera/MrzScanResult> // io.lightine.tessera.mrz.camera/scan|scan@io.lightine.tessera.mrz.camera.MrzFrameAnalyzer<0:0>(kotlinx.coroutines.flow.Flow<0:0>;kotlin.Function1<0:0,kotlin.Unit>;kotlin.Function1<kotlin.Throwable,io.lightine.tessera.mrz.camera.CameraError?>){0§<kotlin.Any?>}[0]
