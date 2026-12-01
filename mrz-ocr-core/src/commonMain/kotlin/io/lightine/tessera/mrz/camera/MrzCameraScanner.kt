@@ -16,9 +16,10 @@ public interface MrzCameraScanner {
      *
      * Frames that arrive while one is being analysed are dropped, so results are not one per frame.
      * The flow is hot: it emits only between [start] and [stop], replays nothing, and never completes.
-     * A terminal [MrzScanResult.CaptureError] ends the session and the flow then emits nothing until
-     * the next [start]; a non-terminal one leaves the session running. See [CameraError] for which
-     * members are terminal. Each platform scanner states the thread its recognizer runs on.
+     * A [MrzScanResult.CaptureError] whose [MrzScanResult.CaptureError.endsSession] is `true` means the
+     * session ended, and the flow then emits nothing until the next [start]; with `false` the session
+     * stays running. [CameraError] says what each member means. Each platform scanner states the
+     * thread its recognizer runs on.
      */
     public val results: Flow<MrzScanResult>
 

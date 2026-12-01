@@ -377,12 +377,7 @@ public class CameraXMrzScanner(
                             lastRecoverableCode = stateError.code
                             // Emitted straight from the main thread, so it can arrive before frame results
                             // still in the flowOn buffer (pre-existing; frame results keep their own order).
-                            mutableResults.tryEmit(
-                                MrzScanResult.CaptureError(
-                                    error = decision.error,
-                                    quality = ScanQuality(mrzRegionFound = false, ocrConfidence = null, recognizedLineCount = 0),
-                                ),
-                            )
+                            mutableResults.tryEmit(recoverableCaptureError(decision))
                         }
                     }
                 }
@@ -470,6 +465,15 @@ internal fun classifyCameraState(
             }
         }
     }
+
+// The observation emitted for a recoverable camera state: CameraX is retrying, so the session stays bound
+// and the report says it did not end the session. `internal` so the androidHostTest can check it.
+internal fun recoverableCaptureError(decision: CameraStateDecision.Recoverable): MrzScanResult.CaptureError =
+    MrzScanResult.CaptureError(
+        error = decision.error,
+        quality = ScanQuality(mrzRegionFound = false, ocrConfidence = null, recognizedLineCount = 0),
+        endsSession = false,
+    )
 
 // How [CameraXMrzScanner] surfaces a [CameraState] error, per CameraX's recoverable/critical split.
 internal sealed interface CameraStateDecision {

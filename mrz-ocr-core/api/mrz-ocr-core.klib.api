@@ -184,7 +184,10 @@ sealed interface io.lightine.tessera.mrz.camera/MrzScanResult { // io.lightine.t
 
     final class CaptureError : io.lightine.tessera.mrz.camera/MrzScanResult { // io.lightine.tessera.mrz.camera/MrzScanResult.CaptureError|null[0]
         constructor <init>(io.lightine.tessera.mrz.camera/CameraError, io.lightine.tessera.mrz.camera/ScanQuality) // io.lightine.tessera.mrz.camera/MrzScanResult.CaptureError.<init>|<init>(io.lightine.tessera.mrz.camera.CameraError;io.lightine.tessera.mrz.camera.ScanQuality){}[0]
+        constructor <init>(io.lightine.tessera.mrz.camera/CameraError, io.lightine.tessera.mrz.camera/ScanQuality, kotlin/Boolean) // io.lightine.tessera.mrz.camera/MrzScanResult.CaptureError.<init>|<init>(io.lightine.tessera.mrz.camera.CameraError;io.lightine.tessera.mrz.camera.ScanQuality;kotlin.Boolean){}[0]
 
+        final val endsSession // io.lightine.tessera.mrz.camera/MrzScanResult.CaptureError.endsSession|{}endsSession[0]
+            final fun <get-endsSession>(): kotlin/Boolean // io.lightine.tessera.mrz.camera/MrzScanResult.CaptureError.endsSession.<get-endsSession>|<get-endsSession>(){}[0]
         final val error // io.lightine.tessera.mrz.camera/MrzScanResult.CaptureError.error|{}error[0]
             final fun <get-error>(): io.lightine.tessera.mrz.camera/CameraError // io.lightine.tessera.mrz.camera/MrzScanResult.CaptureError.error.<get-error>|<get-error>(){}[0]
         final val quality // io.lightine.tessera.mrz.camera/MrzScanResult.CaptureError.quality|{}quality[0]
@@ -192,7 +195,9 @@ sealed interface io.lightine.tessera.mrz.camera/MrzScanResult { // io.lightine.t
 
         final fun component1(): io.lightine.tessera.mrz.camera/CameraError // io.lightine.tessera.mrz.camera/MrzScanResult.CaptureError.component1|component1(){}[0]
         final fun component2(): io.lightine.tessera.mrz.camera/ScanQuality // io.lightine.tessera.mrz.camera/MrzScanResult.CaptureError.component2|component2(){}[0]
+        final fun component3(): kotlin/Boolean // io.lightine.tessera.mrz.camera/MrzScanResult.CaptureError.component3|component3(){}[0]
         final fun copy(io.lightine.tessera.mrz.camera/CameraError = ..., io.lightine.tessera.mrz.camera/ScanQuality = ...): io.lightine.tessera.mrz.camera/MrzScanResult.CaptureError // io.lightine.tessera.mrz.camera/MrzScanResult.CaptureError.copy|copy(io.lightine.tessera.mrz.camera.CameraError;io.lightine.tessera.mrz.camera.ScanQuality){}[0]
+        final fun copy(io.lightine.tessera.mrz.camera/CameraError = ..., io.lightine.tessera.mrz.camera/ScanQuality = ..., kotlin/Boolean): io.lightine.tessera.mrz.camera/MrzScanResult.CaptureError // io.lightine.tessera.mrz.camera/MrzScanResult.CaptureError.copy|copy(io.lightine.tessera.mrz.camera.CameraError;io.lightine.tessera.mrz.camera.ScanQuality;kotlin.Boolean){}[0]
         final fun equals(kotlin/Any?): kotlin/Boolean // io.lightine.tessera.mrz.camera/MrzScanResult.CaptureError.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // io.lightine.tessera.mrz.camera/MrzScanResult.CaptureError.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // io.lightine.tessera.mrz.camera/MrzScanResult.CaptureError.toString|toString(){}[0]

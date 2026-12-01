@@ -104,6 +104,16 @@ class ToStringCarriesNoDocumentValuesTest {
         )
     }
 
+    @Test
+    fun capture_error_to_string_shows_the_session_end_and_no_document_value() {
+        val quality = ScanQuality(mrzRegionFound = false, ocrConfidence = null, recognizedLineCount = 0)
+        val ended = MrzScanResult.CaptureError(CameraError.CameraUnavailable("gone"), quality, endsSession = true)
+        val running = MrzScanResult.CaptureError(CameraError.OcrFailed("miss"), quality)
+        val shape = "quality=ScanQuality(mrzRegionFound=false, ocrConfidence=null, recognizedLineCount=0)"
+        assertEquals("CaptureError(CameraUnavailable(message=gone), $shape, endsSession=true)", ended.toString())
+        assertEquals("CaptureError(OcrFailed(message=miss), $shape, endsSession=false)", running.toString())
+    }
+
     private fun assertCarriesNoneOfTheSpecimenValues(rendered: String) {
         forbidden.forEach { value ->
             assertFalse(value in rendered, "toString carries the specimen value '$value': $rendered")

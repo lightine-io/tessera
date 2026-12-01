@@ -283,11 +283,16 @@ public abstract interface class io/lightine/tessera/mrz/camera/MrzScanResult {
 
 public final class io/lightine/tessera/mrz/camera/MrzScanResult$CaptureError : io/lightine/tessera/mrz/camera/MrzScanResult {
 	public fun <init> (Lio/lightine/tessera/mrz/camera/CameraError;Lio/lightine/tessera/mrz/camera/ScanQuality;)V
+	public fun <init> (Lio/lightine/tessera/mrz/camera/CameraError;Lio/lightine/tessera/mrz/camera/ScanQuality;Z)V
 	public final fun component1 ()Lio/lightine/tessera/mrz/camera/CameraError;
 	public final fun component2 ()Lio/lightine/tessera/mrz/camera/ScanQuality;
+	public final fun component3 ()Z
 	public final fun copy (Lio/lightine/tessera/mrz/camera/CameraError;Lio/lightine/tessera/mrz/camera/ScanQuality;)Lio/lightine/tessera/mrz/camera/MrzScanResult$CaptureError;
+	public final fun copy (Lio/lightine/tessera/mrz/camera/CameraError;Lio/lightine/tessera/mrz/camera/ScanQuality;Z)Lio/lightine/tessera/mrz/camera/MrzScanResult$CaptureError;
 	public static synthetic fun copy$default (Lio/lightine/tessera/mrz/camera/MrzScanResult$CaptureError;Lio/lightine/tessera/mrz/camera/CameraError;Lio/lightine/tessera/mrz/camera/ScanQuality;ILjava/lang/Object;)Lio/lightine/tessera/mrz/camera/MrzScanResult$CaptureError;
+	public static synthetic fun copy$default (Lio/lightine/tessera/mrz/camera/MrzScanResult$CaptureError;Lio/lightine/tessera/mrz/camera/CameraError;Lio/lightine/tessera/mrz/camera/ScanQuality;ZILjava/lang/Object;)Lio/lightine/tessera/mrz/camera/MrzScanResult$CaptureError;
 	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEndsSession ()Z
 	public final fun getError ()Lio/lightine/tessera/mrz/camera/CameraError;
 	public fun getQuality ()Lio/lightine/tessera/mrz/camera/ScanQuality;
 	public fun hashCode ()I

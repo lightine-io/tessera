@@ -4,7 +4,8 @@ package io.lightine.tessera.mrz.camera
  * A failure to obtain a reading, reported on [MrzScanResult.CaptureError]; never thrown.
  *
  * Each member has a stable English [code] to switch on. A report is terminal when it ends the
- * camera session and non-terminal when the session stays running; each member says which.
+ * camera session and non-terminal when the session stays running; each member says which. To know
+ * for a given report, read [MrzScanResult.CaptureError.endsSession], set by the code that knows.
  *
  * @since 0.2.0
  */
@@ -38,7 +39,8 @@ public sealed interface CameraError {
      * The camera could not be opened, or the platform reported a failure.
      *
      * Terminal, except on Android when CameraX reports a temporary error and retries: that report
-     * is non-terminal and the session stays bound.
+     * is non-terminal and the session stays bound. [MrzScanResult.CaptureError.endsSession] tells
+     * which one a report is.
      *
      * @property message diagnostic detail.
      * @since 0.2.0

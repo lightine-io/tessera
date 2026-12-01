@@ -74,16 +74,60 @@ public sealed interface MrzScanResult {
     /**
      * The capture step failed (see [CameraError]); there is no recognized text.
      *
-     * @property error what failed. [CameraError] says whether the failure ends the session.
+     * @property error what failed. [CameraError] says what each member means.
      * @property quality the quality signals, with no region found.
+     * @property endsSession `true` when the scanner stopped because of this error and emits nothing
+     *   more until the next start; `false` when the session stays running, and for a saved image or a
+     *   single frame, where there is no session.
      * @since 0.2.0
      */
-    public data class CaptureError(
+    public class CaptureError(
         public val error: CameraError,
         override val quality: ScanQuality,
+        /**
+         * Whether this error ended the camera session: `true` when the scanner stopped because of it
+         * and emits nothing more until the next start; `false` when the session stays running, and for
+         * a saved image or a single frame, where there is no session.
+         *
+         * @since 1.2.0
+         */
+        public val endsSession: Boolean,
     ) : MrzScanResult {
-        /** What failed and the quality signals; never a document value. */
-        override fun toString(): String = "CaptureError($error, quality=$quality)"
+        /**
+         * Creates an error that did not end a session.
+         *
+         * @param error what failed.
+         * @param quality the quality signals, with no region found.
+         * @since 0.2.0
+         */
+        public constructor(error: CameraError, quality: ScanQuality) : this(error, quality, endsSession = false)
+
+        public operator fun component1(): CameraError = error
+
+        public operator fun component2(): ScanQuality = quality
+
+        public operator fun component3(): Boolean = endsSession
+
+        /** Copies this error while preserving whether it ended the session. */
+        public fun copy(
+            error: CameraError = this.error,
+            quality: ScanQuality = this.quality,
+        ): CaptureError = CaptureError(error, quality, endsSession)
+
+        /** Copies this error with an explicit session-end fact. */
+        public fun copy(
+            error: CameraError = this.error,
+            quality: ScanQuality = this.quality,
+            endsSession: Boolean,
+        ): CaptureError = CaptureError(error, quality, endsSession)
+
+        override fun equals(other: Any?): Boolean =
+            other is CaptureError && error == other.error && quality == other.quality && endsSession == other.endsSession
+
+        override fun hashCode(): Int = 31 * (31 * error.hashCode() + quality.hashCode()) + endsSession.hashCode()
+
+        /** What failed, whether it ended the session, and the quality signals; never a document value. */
+        override fun toString(): String = "CaptureError($error, quality=$quality, endsSession=$endsSession)"
     }
 }
 
