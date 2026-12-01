@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import kotlin.concurrent.Volatile
 import kotlin.coroutines.coroutineContext
 import kotlin.jvm.JvmOverloads
+import kotlin.jvm.JvmStatic
 
 /**
  * Reads an MRZ with the camera in one call: runs a [MrzCameraScanner], waits until enough frames
@@ -56,7 +57,14 @@ public object MrzCameraRead {
      * The read runs on [dispatcher], one step at a time, and every observer call comes from it, one at a
      * time. The platform entry points pass the main thread. Pass a dispatcher that queues its work,
      * not an immediate one such as `Dispatchers.Main.immediate`, so that no observer call comes before
-     * this function has returned. The caller must hold the camera permission first.
+     * this function has returned. The dispatcher must be able to run work until the read has ended; on one
+     * that is closed, no ending can come. The caller must hold the camera permission first.
+     *
+     * Call [MrzCameraReadHandle.cancel] when the app no longer wants the read, for example when its screen
+     * goes away. Dropping the handle does not stop the read: the camera goes on, and the read keeps the
+     * observer alive until it ends.
+     *
+     * Swift code cannot make a dispatcher: it uses the Swift entry point of the platform package.
      *
      * @param scanner the scanner to run. It is started and stopped, never closed.
      * @param observer receives the updates and the one ending.
@@ -64,6 +72,7 @@ public object MrzCameraRead {
      * @param dispatcher where the read runs and where the observer is called.
      * @return the handle of the read, to cancel it or ask whether it ended. Callable from any thread.
      */
+    @JvmStatic
     @JvmOverloads
     public fun start(
         scanner: MrzCameraScanner,
@@ -77,13 +86,18 @@ public object MrzCameraRead {
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 @ExperimentalTesseraCameraApi
 private class MrzCameraReadEngine(
-    private val scanner: MrzCameraScanner,
-    private val observer: MrzCameraReadObserver,
+    scanner: MrzCameraScanner,
+    observer: MrzCameraReadObserver,
     private val settings: MrzCameraReadSettings,
     dispatcher: CoroutineDispatcher,
 ) : MrzCameraReadHandle {
     private val scope = CoroutineScope(SupervisorJob() + dispatcher.limitedParallelism(1))
     private val consensus = MrzDecodeConsensus(settings.agreeingFrames)
+
+    // Cleared at the ending: an app may keep the handle, and the handle must not keep its screen, the scanner
+    // or a reading alive.
+    private var scanner: MrzCameraScanner? = scanner
+    private var observer: MrzCameraReadObserver? = observer
 
     @Volatile
     private var ended = false
@@ -112,7 +126,7 @@ private class MrzCameraReadEngine(
             collector = launch(start = CoroutineStart.UNDISPATCHED) { collectResults() }
             if (ended) return@launch
             try {
-                scanner.start()
+                scanner?.start()
             } catch (failure: Throwable) {
                 finish(unavailable(failure.message ?: "the camera could not be started"))
             }
@@ -121,7 +135,8 @@ private class MrzCameraReadEngine(
 
     private suspend fun collectResults() {
         try {
-            scanner.results.collect { result -> onResult(result) }
+            val results = scanner?.results ?: return
+            results.collect { result -> onResult(result) }
         } catch (cancellation: CancellationException) {
             // Our own cancellation (the read ended) is no failure; a cancellation that comes out of the stream
             // while the read is still running means the stream is gone.
@@ -203,7 +218,7 @@ private class MrzCameraReadEngine(
     ) {
         val update = MrzCameraReadUpdate(framesAnalysed, agreement, settings.agreeingFrames, quality, error, notAccepted)
         try {
-            observer.onUpdate(update)
+            observer?.onUpdate(update)
         } catch (ignored: Throwable) {
             // An exception in the app's observer never changes the read.
         }
@@ -213,15 +228,22 @@ private class MrzCameraReadEngine(
     private fun finish(ending: MrzCameraReadEnding) {
         if (ended) return
         ended = true
+        val scanner = scanner
+        val observer = observer
+        this.scanner = null
+        this.observer = null
         timer?.cancel()
+        timer = null
         collector?.cancel()
+        collector = null
+        consensus.reset()
         try {
-            scanner.stop()
+            scanner?.stop()
         } catch (ignored: Throwable) {
             // A scanner that fails to stop cannot change how the read ended.
         }
         try {
-            observer.onEnding(ending)
+            observer?.onEnding(ending)
         } catch (ignored: Throwable) {
             // As above: the observer cannot change the read.
         }

@@ -212,9 +212,9 @@ public abstract interface annotation class io/lightine/tessera/mrz/camera/Intern
 
 public final class io/lightine/tessera/mrz/camera/MrzCameraRead {
 	public static final field INSTANCE Lio/lightine/tessera/mrz/camera/MrzCameraRead;
-	public final fun start (Lio/lightine/tessera/mrz/camera/MrzCameraScanner;Lio/lightine/tessera/mrz/camera/MrzCameraReadObserver;Lio/lightine/tessera/mrz/camera/MrzCameraReadSettings;Lkotlinx/coroutines/CoroutineDispatcher;)Lio/lightine/tessera/mrz/camera/MrzCameraReadHandle;
-	public final fun start (Lio/lightine/tessera/mrz/camera/MrzCameraScanner;Lio/lightine/tessera/mrz/camera/MrzCameraReadObserver;Lkotlinx/coroutines/CoroutineDispatcher;)Lio/lightine/tessera/mrz/camera/MrzCameraReadHandle;
-	public static synthetic fun start$default (Lio/lightine/tessera/mrz/camera/MrzCameraRead;Lio/lightine/tessera/mrz/camera/MrzCameraScanner;Lio/lightine/tessera/mrz/camera/MrzCameraReadObserver;Lio/lightine/tessera/mrz/camera/MrzCameraReadSettings;Lkotlinx/coroutines/CoroutineDispatcher;ILjava/lang/Object;)Lio/lightine/tessera/mrz/camera/MrzCameraReadHandle;
+	public static final fun start (Lio/lightine/tessera/mrz/camera/MrzCameraScanner;Lio/lightine/tessera/mrz/camera/MrzCameraReadObserver;Lio/lightine/tessera/mrz/camera/MrzCameraReadSettings;Lkotlinx/coroutines/CoroutineDispatcher;)Lio/lightine/tessera/mrz/camera/MrzCameraReadHandle;
+	public static final fun start (Lio/lightine/tessera/mrz/camera/MrzCameraScanner;Lio/lightine/tessera/mrz/camera/MrzCameraReadObserver;Lkotlinx/coroutines/CoroutineDispatcher;)Lio/lightine/tessera/mrz/camera/MrzCameraReadHandle;
+	public static synthetic fun start$default (Lio/lightine/tessera/mrz/camera/MrzCameraScanner;Lio/lightine/tessera/mrz/camera/MrzCameraReadObserver;Lio/lightine/tessera/mrz/camera/MrzCameraReadSettings;Lkotlinx/coroutines/CoroutineDispatcher;ILjava/lang/Object;)Lio/lightine/tessera/mrz/camera/MrzCameraReadHandle;
 }
 
 public abstract class io/lightine/tessera/mrz/camera/MrzCameraReadEnding {

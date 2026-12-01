@@ -7,7 +7,9 @@ import io.lightine.tessera.types.ExperimentalTesseraCameraApi
  * [MrzCameraRead.start] hands one back.
  *
  * The read's updates and its one ending go to the [MrzCameraReadObserver] given when it started.
- * Exactly one ending always comes, whatever the app, the camera or the clock does.
+ * Exactly one ending comes. Without a timeout it comes only when frames agree, the camera fails or the app
+ * cancels, so call [cancel] when the read is no longer wanted. After the ending the handle keeps nothing of
+ * the read: not the observer, not the scanner, no reading.
  *
  * Experimental: see [ExperimentalTesseraCameraApi].
  *

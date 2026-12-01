@@ -14,8 +14,9 @@ import io.lightine.tessera.types.ExperimentalTesseraCameraApi
  *   frame with no MRZ found, and a frame the recognizer failed on all count. A capture error that is
  *   not about one frame (a camera that is in use by another app, for example) does not.
  * @property agreement How many frames agree on the leading reading so far, as of this update; 0
- *   before any frame parsed, and 0 while the reading that is gathering is of a kind the app does not
- *   accept (see [notAccepted]).
+ *   before any frame parsed, and 0 on the update of a frame whose own reading is of a kind the app does
+ *   not accept (see [notAccepted]). A number for showing progress: one misread frame can make it drop for
+ *   one update.
  * @property threshold How many agreeing frames end the read: the setting [MrzCameraReadSettings.agreeingFrames].
  * @property quality The quality signals of the frame this update is about.
  * @property error The error of this update, when it did not end the session. An error that ends the
