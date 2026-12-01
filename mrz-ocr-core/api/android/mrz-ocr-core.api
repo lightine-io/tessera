@@ -334,6 +334,26 @@ public abstract interface class io/lightine/tessera/mrz/camera/MrzTextRecognizer
 	public abstract fun recognize (Ljava/lang/Object;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
+public abstract interface class io/lightine/tessera/mrz/camera/NotAcceptedKind {
+}
+
+public final class io/lightine/tessera/mrz/camera/NotAcceptedKind$OfCategory : io/lightine/tessera/mrz/camera/NotAcceptedKind {
+	public fun <init> (Lio/lightine/tessera/types/vocabulary/DocumentCategory;)V
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getCategory ()Lio/lightine/tessera/types/vocabulary/DocumentCategory;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/lightine/tessera/mrz/camera/NotAcceptedKind$Unknown : io/lightine/tessera/mrz/camera/NotAcceptedKind {
+	public static final field INSTANCE Lio/lightine/tessera/mrz/camera/NotAcceptedKind$Unknown;
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class io/lightine/tessera/mrz/camera/NotAcceptedKindKt {
+	public static final fun notAcceptedKind (Lio/lightine/tessera/mrz/camera/MrzScanResult$Decoded;Ljava/util/Set;)Lio/lightine/tessera/mrz/camera/NotAcceptedKind;
+}
+
 public final class io/lightine/tessera/mrz/camera/ParsingMode : java/lang/Enum {
 	public static final field LENIENT Lio/lightine/tessera/mrz/camera/ParsingMode;
 	public static final field STRICT Lio/lightine/tessera/mrz/camera/ParsingMode;

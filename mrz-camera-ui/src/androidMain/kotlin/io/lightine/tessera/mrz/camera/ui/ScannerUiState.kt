@@ -1,6 +1,7 @@
 package io.lightine.tessera.mrz.camera.ui
 
 import io.lightine.tessera.mrz.camera.MrzScanResult
+import io.lightine.tessera.mrz.camera.NotAcceptedKind
 import io.lightine.tessera.mrz.camera.RecognizedText
 
 /**

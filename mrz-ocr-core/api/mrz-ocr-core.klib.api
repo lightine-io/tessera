@@ -243,6 +243,23 @@ sealed interface io.lightine.tessera.mrz.camera/MrzScanResult { // io.lightine.t
     }
 }
 
+sealed interface io.lightine.tessera.mrz.camera/NotAcceptedKind { // io.lightine.tessera.mrz.camera/NotAcceptedKind|null[0]
+    final class OfCategory : io.lightine.tessera.mrz.camera/NotAcceptedKind { // io.lightine.tessera.mrz.camera/NotAcceptedKind.OfCategory|null[0]
+        constructor <init>(io.lightine.tessera.types.vocabulary/DocumentCategory) // io.lightine.tessera.mrz.camera/NotAcceptedKind.OfCategory.<init>|<init>(io.lightine.tessera.types.vocabulary.DocumentCategory){}[0]
+
+        final val category // io.lightine.tessera.mrz.camera/NotAcceptedKind.OfCategory.category|{}category[0]
+            final fun <get-category>(): io.lightine.tessera.types.vocabulary/DocumentCategory // io.lightine.tessera.mrz.camera/NotAcceptedKind.OfCategory.category.<get-category>|<get-category>(){}[0]
+
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.lightine.tessera.mrz.camera/NotAcceptedKind.OfCategory.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.lightine.tessera.mrz.camera/NotAcceptedKind.OfCategory.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.lightine.tessera.mrz.camera/NotAcceptedKind.OfCategory.toString|toString(){}[0]
+    }
+
+    final object Unknown : io.lightine.tessera.mrz.camera/NotAcceptedKind { // io.lightine.tessera.mrz.camera/NotAcceptedKind.Unknown|null[0]
+        final fun toString(): kotlin/String // io.lightine.tessera.mrz.camera/NotAcceptedKind.Unknown.toString|toString(){}[0]
+    }
+}
+
 final class <#A: kotlin/Any?> io.lightine.tessera.mrz.camera/MrzFrameAnalyzer { // io.lightine.tessera.mrz.camera/MrzFrameAnalyzer|null[0]
     constructor <init>(io.lightine.tessera.mrz.camera/MrzTextRecognizer<#A>, io.lightine.tessera.mrz.camera/FrameProvenance, io.lightine.tessera.mrz.camera/ParsingMode = ..., io.lightine.tessera.telemetry/TelemetrySink = ..., kotlin/Function0<kotlin.time/Instant> = ...) // io.lightine.tessera.mrz.camera/MrzFrameAnalyzer.<init>|<init>(io.lightine.tessera.mrz.camera.MrzTextRecognizer<1:0>;io.lightine.tessera.mrz.camera.FrameProvenance;io.lightine.tessera.mrz.camera.ParsingMode;io.lightine.tessera.telemetry.TelemetrySink;kotlin.Function0<kotlin.time.Instant>){}[0]
     constructor <init>(io.lightine.tessera.mrz.camera/MrzTextRecognizer<#A>, io.lightine.tessera.mrz.camera/ParsingMode = ..., io.lightine.tessera.telemetry/TelemetrySink = ..., kotlin/Function0<kotlin.time/Instant> = ...) // io.lightine.tessera.mrz.camera/MrzFrameAnalyzer.<init>|<init>(io.lightine.tessera.mrz.camera.MrzTextRecognizer<1:0>;io.lightine.tessera.mrz.camera.ParsingMode;io.lightine.tessera.telemetry.TelemetrySink;kotlin.Function0<kotlin.time.Instant>){}[0]
@@ -509,3 +526,4 @@ final class io.lightine.tessera.mrz.camera/ScanQuality { // io.lightine.tessera.
 }
 
 final fun <#A: kotlin/Any?> (io.lightine.tessera.mrz.camera/MrzFrameAnalyzer<#A>).io.lightine.tessera.mrz.camera/scan(kotlinx.coroutines.flow/Flow<#A>, kotlin/Function1<#A, kotlin/Unit> = ..., kotlin/Function1<kotlin/Throwable, io.lightine.tessera.mrz.camera/CameraError?> = ...): kotlinx.coroutines.flow/Flow<io.lightine.tessera.mrz.camera/MrzScanResult> // io.lightine.tessera.mrz.camera/scan|scan@io.lightine.tessera.mrz.camera.MrzFrameAnalyzer<0:0>(kotlinx.coroutines.flow.Flow<0:0>;kotlin.Function1<0:0,kotlin.Unit>;kotlin.Function1<kotlin.Throwable,io.lightine.tessera.mrz.camera.CameraError?>){0§<kotlin.Any?>}[0]
+final fun io.lightine.tessera.mrz.camera/notAcceptedKind(io.lightine.tessera.mrz.camera/MrzScanResult.Decoded, kotlin.collections/Set<io.lightine.tessera.types.vocabulary/DocumentCategory>): io.lightine.tessera.mrz.camera/NotAcceptedKind? // io.lightine.tessera.mrz.camera/notAcceptedKind|notAcceptedKind(io.lightine.tessera.mrz.camera.MrzScanResult.Decoded;kotlin.collections.Set<io.lightine.tessera.types.vocabulary.DocumentCategory>){}[0]
