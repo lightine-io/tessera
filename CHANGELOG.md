@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **A capture error says whether it ended the camera session** (`mrz-ocr-core`, `mrz-camera`, `mrz-camera-ios`). `MrzScanResult.CaptureError` has a new `endsSession`: `true` when the scanner stopped because of the error and emits nothing more until the next start, `false` when the session stays running, and for a saved image or a single frame, where there is no session. Until now this was only in the documentation, and on Android a `CameraUnavailable` could be either, depending on whether CameraX was retrying. The two-argument constructor still works and sets `false`. In Swift it is the `endsSession` property of `MrzScanResultCaptureError`.
 - **A helper that prints SDK events to the log** (`tessera-logging`, Kotlin on JVM and Android). `LoggingTelemetrySink` is a telemetry sink for debugging: register it with `TelemetrySinkRegistry.register(LoggingTelemetrySink())` and each SDK event is printed as one line, the event name followed by the event's own text, to Logcat on Android or to standard output on the JVM. It is opt-in: the SDK itself still never logs. The module had no content before. On iOS the same helper is `TesseraLogging`, a separate product of the Swift package that an app adds on purpose; the iOS framework holds no log-writing code.
 
 ### Changed

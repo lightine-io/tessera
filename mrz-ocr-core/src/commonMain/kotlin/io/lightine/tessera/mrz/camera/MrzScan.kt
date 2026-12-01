@@ -36,6 +36,7 @@ public fun <F> MrzFrameAnalyzer<F>.scan(
                 MrzScanResult.CaptureError(
                     error = error,
                     quality = ScanQuality(mrzRegionFound = false, ocrConfidence = null, recognizedLineCount = 0),
+                    endsSession = true,
                 ),
             )
         }

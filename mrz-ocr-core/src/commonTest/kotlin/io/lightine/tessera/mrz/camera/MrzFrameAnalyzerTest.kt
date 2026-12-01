@@ -170,6 +170,7 @@ class MrzFrameAnalyzerTest {
             assertEquals("engine exploded", ocrFailed.message)
             assertFalse(captureError.quality.mrzRegionFound)
             assertEquals(0, captureError.quality.recognizedLineCount)
+            assertFalse(captureError.endsSession, "a failed frame leaves the session running")
         }
 
     @Test

@@ -99,6 +99,8 @@ class MrzScanTest {
             assertEquals("camera.unavailable", unavailable.code)
             // A capture failure carries the no-frame quality, never gating (mrzRegionFound = false).
             assertEquals(false, captureError.quality.mrzRegionFound)
+            // The scan stops on this error, so it says the session ended.
+            assertTrue(captureError.endsSession, "a frame-source failure ends the session")
         }
 
     @Test
@@ -132,6 +134,7 @@ class MrzScanTest {
                 val captureError = assertIs<MrzScanResult.CaptureError>(result)
                 assertEquals(member, captureError.error)
                 assertEquals(expectedCode, captureError.error.code)
+                assertTrue(captureError.endsSession, "${captureError.error.code} through scan ends the session")
             }
         }
 

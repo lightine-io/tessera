@@ -455,12 +455,7 @@ public class AVCaptureMrzScanner(
                     NSOperationQueue.mainQueue,
                 ) { notification ->
                     if (isVideoDeviceInUse(notification)) {
-                        mutableResults.tryEmit(
-                            MrzScanResult.CaptureError(
-                                error = CameraError.CameraInUse("camera is in use by another client (session interrupted)"),
-                                quality = ScanQuality(mrzRegionFound = false, ocrConfidence = null, recognizedLineCount = 0),
-                            ),
-                        )
+                        mutableResults.tryEmit(cameraInUseInterruptionResult())
                     }
                 }
             // Deliberately a no-op. AVFoundation resumes the session and starts delivering frames again on
@@ -548,6 +543,15 @@ public class AVCaptureMrzScanner(
     internal fun isVideoDeviceInUseReason(reason: Long?): Boolean =
         reason == AVCaptureSessionInterruptionReasonVideoDeviceInUseByAnotherClient
 }
+
+// The observation emitted when another client takes the camera: AVFoundation resumes the session on its own,
+// so the session stays bound and the report says it did not end the session. `internal` so the iosTest can check it.
+internal fun cameraInUseInterruptionResult(): MrzScanResult.CaptureError =
+    MrzScanResult.CaptureError(
+        error = CameraError.CameraInUse("camera is in use by another client (session interrupted)"),
+        quality = ScanQuality(mrzRegionFound = false, ocrConfidence = null, recognizedLineCount = 0),
+        endsSession = false,
+    )
 
 // AVCaptureVideoDataOutput's delegate, bridging each delivered sample buffer to the frame channel. The
 // protocol declares didOutputSampleBuffer and didDropSampleBuffer with selectors that collapse to the
