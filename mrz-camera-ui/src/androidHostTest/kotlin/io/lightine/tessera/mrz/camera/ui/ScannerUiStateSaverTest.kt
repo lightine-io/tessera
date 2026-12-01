@@ -5,6 +5,7 @@ import androidx.compose.runtime.saveable.SaverScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import io.lightine.tessera.mrz.camera.NotAcceptedKind
 import io.lightine.tessera.mrz.camera.RecognizedLine
 import io.lightine.tessera.mrz.camera.RecognizedText
 import io.lightine.tessera.mrz.parsing.ParseResult

@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import io.lightine.tessera.mrz.camera.MrzDecodeConsensus
 import io.lightine.tessera.mrz.camera.MrzScanResult
+import io.lightine.tessera.mrz.camera.NotAcceptedKind
 import io.lightine.tessera.mrz.camera.RecognizedLine
 import io.lightine.tessera.mrz.camera.RecognizedText
 import io.lightine.tessera.mrz.camera.ScanQuality

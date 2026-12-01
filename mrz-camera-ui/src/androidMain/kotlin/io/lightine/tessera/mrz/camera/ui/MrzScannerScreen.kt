@@ -102,10 +102,12 @@ import io.lightine.tessera.mrz.camera.CameraXMrzScanner
 import io.lightine.tessera.mrz.camera.MlKitMrzTextRecognizer
 import io.lightine.tessera.mrz.camera.MrzDecodeConsensus
 import io.lightine.tessera.mrz.camera.MrzScanResult
+import io.lightine.tessera.mrz.camera.NotAcceptedKind
 import io.lightine.tessera.mrz.camera.ParsingMode
 import io.lightine.tessera.mrz.camera.SavedImageMrzReader
 import io.lightine.tessera.mrz.camera.SavedImageReadingAcknowledgement
 import io.lightine.tessera.mrz.camera.mlKitSavedImageRecognizer
+import io.lightine.tessera.mrz.camera.notAcceptedKind
 import io.lightine.tessera.mrz.parsing.ParseResult
 import io.lightine.tessera.types.vocabulary.DocumentCategory
 import kotlinx.coroutines.delay

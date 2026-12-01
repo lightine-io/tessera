@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import io.lightine.tessera.mrz.camera.ConsensusVerdict
 import io.lightine.tessera.mrz.camera.MrzDecodeConsensus
 import io.lightine.tessera.mrz.camera.MrzScanResult
+import io.lightine.tessera.mrz.camera.NotAcceptedKind
+import io.lightine.tessera.mrz.camera.notAcceptedKind
 import io.lightine.tessera.mrz.parsing.ParseResult
 import io.lightine.tessera.types.vocabulary.DocumentCategory
 
@@ -54,56 +56,6 @@ internal const val NOT_ACCEPTED_NOTICE_LINGER_MS: Long = 3_000L
 // ---------------------------------------------------------------------------------------------------------
 // Pure decisions
 // ---------------------------------------------------------------------------------------------------------
-
-/**
- * A reading refused under the app's intake rule ([MrzScannerConfig.acceptedDocumentTypes]): either the rule
- * names the kind the app does not take, or the reading's kind could not be told at all. Carries no document
- * value - only which of the two refusals happened, so the notice can state it. `null` (wherever this type
- * appears) always means "no refusal": the reading is accepted and goes on.
- *
- * TES-341 widened the model from a bare `DocumentCategory?`: the camera can misread the first letter of a
- * document code as a digit, and such a reading has no category, which used to read as "no refusal" even
- * under a passports-only rule.
- */
-internal sealed interface NotAcceptedKind {
-    /** The reading is of [category], a kind the accepted set does not include. */
-    data class OfCategory(
-        val category: DocumentCategory,
-    ) : NotAcceptedKind
-
-    /**
-     * The SDK could not tell what kind of document this is (`broadCategory` is `null`), and the app limits
-     * the kinds it accepts, so the reading is refused exactly like a kind outside the set. Never produced
-     * when every category is accepted (the default): such a reading goes on as before.
-     */
-    data object Unknown : NotAcceptedKind
-}
-
-/**
- * The refusal of [decoded] under [acceptedDocumentTypes], otherwise `null`. `null` also when the reading did
- * not parse: that routes to the read-failed path instead. A category the set does not include refuses the
- * reading outright. A reading whose kind cannot be told (`broadCategory` is `null`) is refused only when the
- * app limits the kinds it takes; with the default (every category) it is not filtered - the SDK filters only
- * on a kind it can name.
- */
-internal fun notAcceptedKind(
-    decoded: MrzScanResult.Decoded,
-    acceptedDocumentTypes: Set<DocumentCategory>,
-): NotAcceptedKind? {
-    val document =
-        when (val parse = decoded.parse) {
-            is ParseResult.Success -> parse.document
-            is ParseResult.PartialSuccess -> parse.document
-            is ParseResult.Failure -> return null
-        }
-    val category = document.commonFields.documentType.broadCategory
-    if (category != null) {
-        return category.takeUnless { it in acceptedDocumentTypes }?.let { NotAcceptedKind.OfCategory(it) }
-    }
-    // The kind could not be told: refused only when the app limits what it takes. With the default (every
-    // category) the reading goes on as before - there is no kind to compare against the set.
-    return if (acceptedDocumentTypes == DocumentCategory.entries.toSet()) null else NotAcceptedKind.Unknown
-}
 
 /** What one parseable live-camera frame means for the flow, decided by [stepLiveDecode]. */
 internal sealed interface LiveDecodeStep {
