@@ -6,6 +6,15 @@
 // - Show declarations: true
 
 // Library unique name: <io.lightine.tessera:mrz-camera-ios>
+final class io.lightine.tessera.mrz.camera/AVCaptureMrzReadHandle : io.lightine.tessera.mrz.camera/MrzCameraReadHandle { // io.lightine.tessera.mrz.camera/AVCaptureMrzReadHandle|null[0]
+    final val isEnded // io.lightine.tessera.mrz.camera/AVCaptureMrzReadHandle.isEnded|{}isEnded[0]
+        final fun <get-isEnded>(): kotlin/Boolean // io.lightine.tessera.mrz.camera/AVCaptureMrzReadHandle.isEnded.<get-isEnded>|<get-isEnded>(){}[0]
+    final val scanner // io.lightine.tessera.mrz.camera/AVCaptureMrzReadHandle.scanner|{}scanner[0]
+        final fun <get-scanner>(): io.lightine.tessera.mrz.camera/AVCaptureMrzScanner? // io.lightine.tessera.mrz.camera/AVCaptureMrzReadHandle.scanner.<get-scanner>|<get-scanner>(){}[0]
+
+    final fun cancel() // io.lightine.tessera.mrz.camera/AVCaptureMrzReadHandle.cancel|cancel(){}[0]
+}
+
 final class io.lightine.tessera.mrz.camera/AVCaptureMrzScanner : io.lightine.tessera.mrz.camera/MrzCameraScanner, kotlin/AutoCloseable { // io.lightine.tessera.mrz.camera/AVCaptureMrzScanner|null[0]
     constructor <init>(io.lightine.tessera.mrz.camera/MrzTextRecognizer<kotlinx.cinterop/CPointer<cnames.structs/opaqueCMSampleBuffer>> = ..., io.lightine.tessera.mrz.camera/ParsingMode = ..., io.lightine.tessera.telemetry/TelemetrySink = ..., kotlin/Long = ...) // io.lightine.tessera.mrz.camera/AVCaptureMrzScanner.<init>|<init>(io.lightine.tessera.mrz.camera.MrzTextRecognizer<kotlinx.cinterop.CPointer<cnames.structs.opaqueCMSampleBuffer>>;io.lightine.tessera.mrz.camera.ParsingMode;io.lightine.tessera.telemetry.TelemetrySink;kotlin.Long){}[0]
 
@@ -28,6 +37,11 @@ final class io.lightine.tessera.mrz.camera/VisionMrzTextRecognizer : io.lightine
     final fun restrictToMrzBand() // io.lightine.tessera.mrz.camera/VisionMrzTextRecognizer.restrictToMrzBand|restrictToMrzBand(){}[0]
     final fun restrictToMrzBand(kotlin/Double, kotlin/Double, kotlin/Double, kotlin/Double) // io.lightine.tessera.mrz.camera/VisionMrzTextRecognizer.restrictToMrzBand|restrictToMrzBand(kotlin.Double;kotlin.Double;kotlin.Double;kotlin.Double){}[0]
     final suspend fun recognize(kotlinx.cinterop/CPointer<cnames.structs/opaqueCMSampleBuffer>): io.lightine.tessera.mrz.camera/RecognizedText // io.lightine.tessera.mrz.camera/VisionMrzTextRecognizer.recognize|recognize(kotlinx.cinterop.CPointer<cnames.structs.opaqueCMSampleBuffer>){}[0]
+}
+
+final object io.lightine.tessera.mrz.camera/AVCaptureMrzRead { // io.lightine.tessera.mrz.camera/AVCaptureMrzRead|null[0]
+    final fun start(io.lightine.tessera.mrz.camera/MrzCameraReadObserver, io.lightine.tessera.mrz.camera/MrzCameraReadSettings = ...): io.lightine.tessera.mrz.camera/AVCaptureMrzReadHandle // io.lightine.tessera.mrz.camera/AVCaptureMrzRead.start|start(io.lightine.tessera.mrz.camera.MrzCameraReadObserver;io.lightine.tessera.mrz.camera.MrzCameraReadSettings){}[0]
+    final fun start(io.lightine.tessera.mrz.camera/MrzCameraScanner, io.lightine.tessera.mrz.camera/MrzCameraReadObserver, io.lightine.tessera.mrz.camera/MrzCameraReadSettings = ...): io.lightine.tessera.mrz.camera/MrzCameraReadHandle // io.lightine.tessera.mrz.camera/AVCaptureMrzRead.start|start(io.lightine.tessera.mrz.camera.MrzCameraScanner;io.lightine.tessera.mrz.camera.MrzCameraReadObserver;io.lightine.tessera.mrz.camera.MrzCameraReadSettings){}[0]
 }
 
 final fun io.lightine.tessera.mrz.camera/imageIoCaptureMetadataReader(io.lightine.tessera.mrz.camera/SavedImageReadingAcknowledgement): io.lightine.tessera.mrz.camera/CaptureMetadataReader<platform.Foundation/NSURL> // io.lightine.tessera.mrz.camera/imageIoCaptureMetadataReader|imageIoCaptureMetadataReader(io.lightine.tessera.mrz.camera.SavedImageReadingAcknowledgement){}[0]
