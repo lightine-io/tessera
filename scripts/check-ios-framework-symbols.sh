@@ -71,6 +71,7 @@ NSProcessInfo base
 NSRecursiveLock base
 NSSet base
 NSString base
+NSThread base
 NSTimeZone base
 NSValue base
 VNImageRequestHandler 11.0
