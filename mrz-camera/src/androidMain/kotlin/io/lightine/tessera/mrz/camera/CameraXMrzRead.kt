@@ -1,6 +1,7 @@
 package io.lightine.tessera.mrz.camera
 
 import android.content.Context
+import android.os.Looper
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
@@ -73,8 +74,9 @@ public object CameraXMrzRead {
      * mode (strict by default); use the first form for that.
      *
      * The lifecycle:
-     * - When [lifecycleOwner] is destroyed, the read ends as [MrzCameraReadEnding.Cancelled]. So there is no need to
-     *   cancel it in `onDestroy`. If it is destroyed already when you call this function, the read ends as
+     * - When [lifecycleOwner] is destroyed, the read is cancelled, so there is no need to cancel it in `onDestroy`.
+     *   It ends as [MrzCameraReadEnding.Cancelled], unless a reading that already agreed is still on its way: then
+     *   it ends as `Complete`. The observer hears the ending on the next turn of the main loop, after the destroy. If it is destroyed already when you call this function, the read ends as
      *   `Cancelled` too, and the camera never starts. The read stops watching the lifecycle at its ending.
      * - When the lifecycle goes to the background, the read does nothing: CameraX pauses the camera by
      *   itself and the read goes on when the screen comes back. A time limit in [settings] goes on in the
@@ -82,7 +84,9 @@ public object CameraXMrzRead {
      * - After the ending, the handle holds none of the lifecycle owner, the scanner and the observer.
      *
      * If the scanner cannot be made, the read ends as [MrzCameraReadEnding.CameraFailed] with
-     * [CameraError.CameraUnavailable], through the observer, like every other ending; this function does not throw.
+     * [CameraError.CameraUnavailable], through the observer, like every other ending; this function does not throw for it.
+     *
+     * @throws IllegalStateException when called off the main thread; nothing has started then.
      *
      * @param context any context; the read uses its application context.
      * @param lifecycleOwner the screen the camera belongs to, usually an activity or a fragment's view lifecycle.
@@ -109,7 +113,11 @@ internal fun startOwned(
     observer: MrzCameraReadObserver,
     settings: MrzCameraReadSettings,
     maker: OwnedScannerMaker,
-): CameraXMrzReadHandle = CameraXMrzReadHandle().also { it.begin(context.applicationContext, lifecycleOwner, observer, settings, maker) }
+): CameraXMrzReadHandle {
+    // Checked before anything starts: a wrong-thread call must not leave a camera running that nothing watches.
+    check(Looper.myLooper() == Looper.getMainLooper()) { "CameraXMrzRead.start must be called on the main thread" }
+    return CameraXMrzReadHandle().also { it.begin(context.applicationContext, lifecycleOwner, observer, settings, maker) }
+}
 
 /**
  * A camera read that has its own scanner, from [CameraXMrzRead.start] with a context and a lifecycle owner. It is the
@@ -174,7 +182,7 @@ public class CameraXMrzReadHandle internal constructor() : MrzCameraReadHandle {
             } else {
                 try {
                     scannerMaker.make(appContext, lifecycleOwner, ParsingMode.LENIENT).also { ownedScanner = it }
-                } catch (failure: Throwable) {
+                } catch (failure: Exception) {
                     // The read reports it as an ending, through the observer: start() never throws for it.
                     FailingScanner(failure.message ?: "the camera scanner could not be made")
                 }

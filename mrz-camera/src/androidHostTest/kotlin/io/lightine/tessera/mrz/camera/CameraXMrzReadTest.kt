@@ -444,6 +444,26 @@ class CameraXMrzReadTest {
     }
 
     @Test
+    fun a_start_off_the_main_thread_throws_before_anything_starts() {
+        val maker = FakeMaker()
+        val recorder = Recorder(log)
+        val owner = TestOwner()
+        var thrown: Throwable? = null
+        Thread {
+            thrown = runCatching { startOwned(app, owner, recorder, MrzCameraReadSettings(), maker) }.exceptionOrNull()
+        }.also {
+            it.start()
+            it.join()
+        }
+        idle()
+
+        assertIs<IllegalStateException>(thrown)
+        assertEquals(0, maker.makes, "no scanner was made")
+        assertTrue(recorder.endings.isEmpty(), "no read ran")
+        assertTrue(owner.registry.observers.isEmpty(), "no lifecycle observer was added")
+    }
+
+    @Test
     fun a_read_can_be_cancelled_from_another_thread() {
         val maker = FakeMaker()
         val recorder = Recorder(log)
