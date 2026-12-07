@@ -607,6 +607,8 @@ sealed class io.lightine.tessera.mrz.parsing/ParseResult { // io.lightine.tesser
     abstract val metadata // io.lightine.tessera.mrz.parsing/ParseResult.metadata|{}metadata[0]
         abstract fun <get-metadata>(): io.lightine.tessera.mrz.parsing/ResultMetadata // io.lightine.tessera.mrz.parsing/ParseResult.metadata.<get-metadata>|<get-metadata>(){}[0]
 
+    final fun documentOrNull(): io.lightine.tessera.mrz.model/MrzDocument? // io.lightine.tessera.mrz.parsing/ParseResult.documentOrNull|documentOrNull(){}[0]
+
     final class Failure : io.lightine.tessera.mrz.parsing/ParseResult { // io.lightine.tessera.mrz.parsing/ParseResult.Failure|null[0]
         constructor <init>(io.lightine.tessera.types.errors/MrzParseError, kotlin/String?, io.lightine.tessera.mrz.parsing/ResultMetadata) // io.lightine.tessera.mrz.parsing/ParseResult.Failure.<init>|<init>(io.lightine.tessera.types.errors.MrzParseError;kotlin.String?;io.lightine.tessera.mrz.parsing.ResultMetadata){}[0]
 

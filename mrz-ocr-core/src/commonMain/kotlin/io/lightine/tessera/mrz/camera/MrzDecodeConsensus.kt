@@ -73,13 +73,6 @@ public class MrzDecodeConsensus
 
         private fun leadCount(): Int = tally.values.maxOrNull() ?: 0
 
-        private fun ParseResult.documentOrNull(): MrzDocument? =
-            when (this) {
-                is ParseResult.Success -> document
-                is ParseResult.PartialSuccess -> document
-                is ParseResult.Failure -> null
-            }
-
         /** Constants for [MrzDecodeConsensus]. */
         public companion object {
             /** The default [threshold]: 2 frames. */

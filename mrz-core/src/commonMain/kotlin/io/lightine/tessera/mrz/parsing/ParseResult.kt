@@ -16,6 +16,25 @@ public sealed class ParseResult {
     public abstract val metadata: ResultMetadata
 
     /**
+     * The document this result holds: the document of a [Success] or a [PartialSuccess], and `null`
+     * for a [Failure].
+     *
+     * This returns what the parse holds and decides nothing. A document does not mean the data is
+     * valid or genuine. For a [PartialSuccess] the document comes with its findings, which are in
+     * `metadata.validationFailures` (and `metadata.warnings`); read them before you rely on the
+     * document.
+     *
+     * @return The parsed document, or `null` when parsing failed.
+     * @since 1.2.0
+     */
+    public fun documentOrNull(): MrzDocument? =
+        when (this) {
+            is Success -> document
+            is PartialSuccess -> document
+            is Failure -> null
+        }
+
+    /**
      * The input parsed and the validator found no validation failure.
      *
      * @property document The parsed document.
