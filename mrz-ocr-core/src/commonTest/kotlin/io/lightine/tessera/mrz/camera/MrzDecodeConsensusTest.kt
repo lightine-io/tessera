@@ -120,6 +120,19 @@ class MrzDecodeConsensusTest {
     }
 
     @Test
+    fun partial_success_decodes_of_one_document_agree_and_confirm() {
+        // The document number's check digit (line 2, position 10) changed: the parse is a PartialSuccess
+        // with a validation failure, and it still carries a document, so its frames count.
+        val partial = decode(td3Line1, td3Line2.replaceRange(9, 10, "0"))
+        assertIs<ParseResult.PartialSuccess>(partial.parse)
+        val consensus = MrzDecodeConsensus()
+
+        assertIs<ConsensusVerdict.Gathering>(consensus.offer(partial))
+        val confirmed = assertIs<ConsensusVerdict.Confirmed>(consensus.offer(partial))
+        assertEquals(partial, confirmed.decoded)
+    }
+
+    @Test
     fun a_non_positive_threshold_is_rejected() {
         assertFailsWith<IllegalArgumentException> { MrzDecodeConsensus(threshold = 0) }
     }
