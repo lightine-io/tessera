@@ -18,7 +18,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
 import java.lang.ref.WeakReference
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
@@ -38,7 +37,6 @@ import kotlin.time.Instant
  */
 @OptIn(ExperimentalTesseraCameraApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
 class CameraXMrzReadTest {
     private val log = mutableListOf<String>()
 

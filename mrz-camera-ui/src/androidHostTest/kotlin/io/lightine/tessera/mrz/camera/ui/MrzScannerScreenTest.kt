@@ -35,13 +35,13 @@ import kotlin.time.Instant
  * Kit recognizer), which cannot run under Robolectric; it is verified on a physical device (the live-preview
  * slice), per the testing-layers rule (no live camera on host/emulator).
  *
- * SDK is pinned below the module's compileSdk (37) to a level with Robolectric shadows; the assertions
- * are SDK-agnostic. Uses the non-deprecated `junit4.v2` compose rule. The recap's
+ * The class runs on API 23, 34 and 37 (the module's minSdk, a mid level and the newest Robolectric knows);
+ * the assertions are SDK-agnostic. Uses the non-deprecated `junit4.v2` compose rule. The recap's
  * `enableAccessibilityChecks()` a11y gate is wired with the a11y slice (TES-47), not here — it lives on
  * the deprecated v1 rule and is not exposed on v2.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [23, 34, 37])
 class MrzScannerScreenTest {
     @get:Rule
     val composeRule = createComposeRule()

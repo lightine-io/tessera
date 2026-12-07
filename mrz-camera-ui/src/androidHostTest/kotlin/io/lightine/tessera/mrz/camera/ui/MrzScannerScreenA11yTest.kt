@@ -31,7 +31,7 @@ import org.robolectric.annotation.Config
  * (TES-47; TES-A-70 corrected to match this reality.)
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [23, 34, 37])
 class MrzScannerScreenA11yTest {
     @get:Rule
     val composeRule = createComposeRule()

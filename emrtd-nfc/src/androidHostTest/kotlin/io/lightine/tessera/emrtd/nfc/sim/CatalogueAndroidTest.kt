@@ -33,7 +33,6 @@ import io.lightine.tessera.types.vocabulary.ChipAccessProtocol
 import kotlinx.coroutines.test.runTest
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -91,7 +90,6 @@ private fun assertDeviceChecksPass(ending: ChipReadEnding) {
  * new attempt may start.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
 class CatalogueAndroidTest {
     private fun simTest(
         latencyFactor: Long = 1,

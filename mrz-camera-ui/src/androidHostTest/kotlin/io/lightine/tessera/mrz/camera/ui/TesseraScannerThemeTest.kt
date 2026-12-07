@@ -17,7 +17,7 @@ import kotlin.test.assertTrue
  * text — [onPrimary] is derived from the tint's own relative luminance rather than kept at a fixed value.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [23, 34, 37])
 class TesseraScannerThemeTest {
     @get:Rule
     val composeRule = createComposeRule()

@@ -18,7 +18,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
 import java.lang.reflect.Proxy
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
@@ -39,7 +38,6 @@ import kotlin.test.assertTrue
  * [Dispatchers.Unconfined], so it runs on whichever thread emits a result.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
 class CameraXMrzScannerThreadingTest {
     @Test
     fun recognition_runs_off_the_main_thread() {
