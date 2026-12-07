@@ -20,3 +20,4 @@ bash scripts/test/check-readme-version.test.sh
 bash scripts/test/check-no-chip-binaries.test.sh
 bash scripts/test/local-check.test.sh
 bash scripts/test/branch-and-title.test.sh
+bash scripts/test/check-changelog-or-label.test.sh

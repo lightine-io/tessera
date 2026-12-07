@@ -26,6 +26,9 @@ example) gets one branch and one PR at the end.
 - `CHANGELOG.md` entry under `[Unreleased]` (Keep a Changelog groups), or the
   `no-changelog` label when nothing ships. CI `Change · changelog entry or label` checks
   for one or the other; the label also tells the board the issue is Done at merge.
+  A change to main sources (`*/src/*Main/`) cannot use the label alone: the PR description
+  must also have a line starting `No changelog because:` with the reason (a KDoc-only
+  change, for example). Otherwise the release never marks the card.
   The entry is for people who use the SDK: plain words, no issue ids (`TES-n`), and no links
   to private issues or internal decision records. The issue id stays in the PR title and
   the commit; links to public KB pages and to GitHub issues and PRs are fine.
