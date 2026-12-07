@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regression tests for scripts/prefer-dev-wrappers.sh.
+# Regression tests for scripts/hooks/prefer-dev-wrappers.sh.
 #
 # Each case feeds a PreToolUse-shaped payload through the hook and asserts the
 # exit code: 0 = allowed, 2 = blocked. Run:
@@ -11,7 +11,7 @@
 
 set -u
 
-HOOK="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../prefer-dev-wrappers.sh"
+HOOK="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../hooks/prefer-dev-wrappers.sh"
 [ -f "$HOOK" ] || { echo "hook not found: $HOOK"; exit 1; }
 
 pass=0

@@ -338,7 +338,7 @@ jobs:
 
       - name: Check for real document data (MRZ guard)
         id: no-real-document-data
-        run: bash scripts/private-content-scan.sh --mrz-only
+        run: bash scripts/hooks/private-content-scan.sh --mrz-only
 
       - name: Check for network or logging calls in main sources
         id: no-network-or-logging-calls

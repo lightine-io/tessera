@@ -13,7 +13,7 @@ the slug is short kebab-case.
 The Stop hook asks once. Trivial sessions skip it.
 
 The SessionStart banner injects the three sections below verbatim, so keep these exact
-headings (renaming them means changing `scripts/session-banner.sh` and its test in the
+headings (renaming them means changing `scripts/hooks/session-banner.sh` and its test in the
 same PR).
 
 ```markdown

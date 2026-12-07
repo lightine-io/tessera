@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Tests for scripts/outward-content-scan.sh. Hermetic: a throwaway project folder.
+# Tests for scripts/hooks/outward-content-scan.sh. Hermetic: a throwaway project folder.
 # Run: bash scripts/test/outward-content-scan.test.sh
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-hook="$here/../outward-content-scan.sh"
+hook="$here/../hooks/outward-content-scan.sh"
 fail=0
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
@@ -36,7 +36,7 @@ expect 0 "no terms file: nothing to scan" '{"tool_name":"Bash","tool_input":{"co
 # The list of YouTrack write tools lives in two places: the hook matcher in
 # .claude/settings.json (which calls decide a scan) and the pattern in the scan script
 # (which payloads it reads). A tool in one and not the other escapes the scan.
-repo_root=$(cd "$(dirname "$hook")/.." && pwd)
+repo_root=$(cd "$(dirname "$hook")/../.." && pwd)
 pattern='mcp__\.\+__\([a-z_|]+\)'
 in_settings=$(grep -oE "$pattern" "$repo_root/.claude/settings.json" | sort -u || true)
 in_script=$(grep -oE "$pattern" "$hook" | sort -u || true)

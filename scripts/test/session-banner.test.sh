@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Tests for scripts/session-banner.sh. Hermetic: throwaway folders, network off.
+# Tests for scripts/hooks/session-banner.sh. Hermetic: throwaway folders, network off.
 # Run: bash scripts/test/session-banner.test.sh
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-hook="$here/../session-banner.sh"
+hook="$here/../hooks/session-banner.sh"
 fail=0
 export TESSERA_BANNER_OFFLINE=1
 

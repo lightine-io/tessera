@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Tests for scripts/stop-handoff-check.sh and scripts/mark-substantive.sh.
+# Tests for scripts/hooks/stop-handoff-check.sh and scripts/hooks/mark-substantive.sh.
 # Hermetic: a throwaway git repo. Run: bash scripts/test/stop-handoff-check.test.sh
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-hook="$here/../stop-handoff-check.sh"
-mark="$here/../mark-substantive.sh"
+hook="$here/../hooks/stop-handoff-check.sh"
+mark="$here/../hooks/mark-substantive.sh"
 fail=0
 
 assert_contains() { case "$1" in *"$2"*) ;; *) echo "  FAIL: expected to CONTAIN: $2"; fail=1;; esac; }

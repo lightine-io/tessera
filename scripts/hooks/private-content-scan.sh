@@ -13,8 +13,8 @@
 #      string catalogs, and YAML. Only the maintainer has the terms file, so this half
 #      cannot run in CI. A worktree uses the main checkout's terms file.
 #
-# Usage:  scripts/private-content-scan.sh            both halves
-#         scripts/private-content-scan.sh --mrz-only the CI half (`repo · rules`)
+# Usage:  scripts/hooks/private-content-scan.sh            both halves
+#         scripts/hooks/private-content-scan.sh --mrz-only the CI half (`repo · rules`)
 # Called by the PreToolUse hook on `git push` (.claude/settings.json); run it by hand
 # before a manual push. The same file serves lightine-io/tessera-swift (copy it there).
 #

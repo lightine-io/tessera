@@ -11,12 +11,12 @@
 # Reaching for the raw vendor tool (sdkmanager, avdmanager, xcodebuild,
 # `xcrun simctl`) skips the prescribed driver. This hook surfaces that so the
 # choice is conscious, not habit. It is a NUDGE WITH AN OVERRIDE, not an
-# absolute border like scripts/block-screenshot.sh.
+# absolute border like scripts/hooks/block-screenshot.sh.
 #
 # Wired as a PreToolUse hook on Bash in .claude/settings.json. The hook only
 # sees the ASSISTANT's tool calls; a human's own terminal is never affected.
 #
-# Contract (matches scripts/block-screenshot.sh):
+# Contract (matches scripts/hooks/block-screenshot.sh):
 #   exit 0 - allow the command
 #   exit 2 - block the command (message on stderr)
 # FAIL-OPEN by design: missing input / parse problems / non-matches all exit 0,

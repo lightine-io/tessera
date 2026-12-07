@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Tests for scripts/block-secret-reads.sh. Hermetic: a fake HOME and a fake project under a
+# Tests for scripts/hooks/block-secret-reads.sh. Hermetic: a fake HOME and a fake project under a
 # temp folder, holding fake secret files; no real secret is touched.
 # Run: bash scripts/test/block-secret-reads.test.sh
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-hook="$here/../block-secret-reads.sh"
+hook="$here/../hooks/block-secret-reads.sh"
 repo_root="$(cd "$here/../.." && pwd)"
 fail=0
 count=0
