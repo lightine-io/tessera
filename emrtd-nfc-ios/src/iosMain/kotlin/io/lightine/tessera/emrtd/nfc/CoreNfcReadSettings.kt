@@ -15,9 +15,12 @@ import io.lightine.tessera.types.ExperimentalTesseraChipApi
  * where [linkLoss], [settleDelayMillis], [commandTimeoutMillis], [readTimeoutMillis],
  * [commandTimeoutBeforeAccessMillis] and [observerOn] mean the same,
  * with the same defaults. There is no wait-for-document limit as on Android
- * (`NfcReadSettings.waitForDocumentMillis`): the system session's own 60-second limit and
+ * (`NfcReadSettings.waitForDocumentMillis`): the system session's own limit and
  * [maxSessionRenewals] bound the wait for a document, and the system ends the read when it passes
  * ([io.lightine.tessera.emrtd.ChipReadEnding.EndedBySystem]); cancel the read for a shorter limit.
+ * The same limit bounds the connect to a found document, which has no limit of the SDK's own.
+ * Apple's documentation gives no length for a system session; 60 seconds is what devices showed,
+ * and the SDK counts with that number.
  *
  * Experimental: see [ExperimentalTesseraChipApi]. In Swift, `CoreNfcReadSettings()` gives the
  * defaults; the full initializer takes every value. To change one value without naming the others,
