@@ -60,7 +60,7 @@ rules() {
     check "branch name" "HEAD_REF='$branch' bash scripts/ci/check-branch-name.sh"
   fi
   check "hook and script tests" "bash scripts/ci/run-script-tests.sh"
-  check "no real document data (MRZ guard)" "bash scripts/private-content-scan.sh --mrz-only"
+  check "no real document data (MRZ guard)" "bash scripts/hooks/private-content-scan.sh --mrz-only"
   check "no network or logging calls in main sources" "python3 -I scripts/check-no-network-or-logging.py"
   check "no binary chip files in eMRTD test resources" "bash scripts/ci/check-no-chip-binaries.sh"
   check "documentation pointers" "python3 -I scripts/ci/check-docs.py pointers"

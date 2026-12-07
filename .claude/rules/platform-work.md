@@ -46,7 +46,7 @@ pinned, never the number) · Added (release) · Docs-verified (today).
   `xcrun devicectl` for the device console.
 - Builds and tests: `./gradlew`.
 
-A Bash hook (`scripts/prefer-dev-wrappers.sh`) blocks the raw vendor tool where a driver
+A Bash hook (`scripts/hooks/prefer-dev-wrappers.sh`) blocks the raw vendor tool where a driver
 owns the domain: `sdkmanager`, `avdmanager`, a raw `emulator`, and `adb install` (use the
 Android CLI); `xcodebuild` and `xcrun simctl` (use the Xcode MCP). Plain `adb` text uses
 and `xcrun devicectl` are not guarded. The override is a trailing `# raw-ok` comment at the

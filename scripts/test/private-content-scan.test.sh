@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Tests for scripts/private-content-scan.sh. Hermetic: a throwaway git repo per case.
+# Tests for scripts/hooks/private-content-scan.sh. Hermetic: a throwaway git repo per case.
 # Fixture MRZ lines are built at run time so this file never trips the guard itself.
 # Run: bash scripts/test/private-content-scan.test.sh
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-scan="$here/../private-content-scan.sh"
+scan="$here/../hooks/private-content-scan.sh"
 fail=0
 FILL="$(printf '<%.0s' $(seq 1 12))"
 MRZ="P${FILL}ABCDEFGHIJ${FILL}KLMNOP"   # 40 chars, MRZ alphabet, with fillers

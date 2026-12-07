@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Tests for scripts/block-screenshot.sh. Signatures are built at run time so that viewing
+# Tests for scripts/hooks/block-screenshot.sh. Signatures are built at run time so that viewing
 # this file through Bash never trips the hook. Run: bash scripts/test/block-screenshot.test.sh
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-hook="$here/../block-screenshot.sh"
+hook="$here/../hooks/block-screenshot.sh"
 fail=0
 SC="screen""capture"; CAP="screen""cap"; REC="screen""record"; SHOT="screen""shot"
 
