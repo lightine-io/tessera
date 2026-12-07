@@ -8,7 +8,7 @@
 
 ## Changelog
 
-- [ ] `CHANGELOG.md` entry under `[Unreleased]`, or the `no-changelog` label because nothing ships (say why here). CI checks for one or the other; the label also moves the board issue to Done at merge. The entry explains the change in plain words; no issue ids or private links (the issue id stays in the PR title and commit).
+- [ ] `CHANGELOG.md` entry under `[Unreleased]`, or the `no-changelog` label because nothing ships (say why here). If the PR changes main sources (`*/src/*Main/`), the label is not enough: add a line starting `No changelog because:` with the reason. CI checks for one or the other; the label also moves the board issue to Done at merge. The entry explains the change in plain words; no issue ids or private links (the issue id stays in the PR title and commit).
 - [ ] The `device-qa` label if the change needs a check on a real device; after the merge the card waits in Test until that check passes.
 
 ## Feature documentation

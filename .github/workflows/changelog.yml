@@ -1,7 +1,9 @@
 # Enforces the CHANGELOG rule (CLAUDE.md "The Work Loop", step 4): a PR touches CHANGELOG.md
 # [Unreleased], or carries the `no-changelog` label because nothing ships (state why in the PR
-# description). The same label moves the board issue straight to Done at merge
-# (youtrack-sync.yml), so every merged PR is exactly one of: shipped change or no artifact.
+# description). A change to main sources (`*/src/*Main/`) may not use the label alone: the
+# description must also hold a line starting `No changelog because:` with the reason (TES-391;
+# logic and tests: scripts/ci/check-changelog-or-label.sh). The same label moves the board issue
+# straight to Done at merge (youtrack-sync.yml), so every merged PR is exactly one of: shipped change or no artifact.
 #
 # Separate workflow (not a job in check.yml) on purpose: it re-runs on label add/remove
 # (`labeled`/`unlabeled` types) without re-running the build matrix; the macOS job in
@@ -47,20 +49,17 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
         run: |
-          # The labels as they are now, not as the event that started this run saw them.
-          if gh api "repos/$REPO/issues/$PR_NUMBER/labels" --jq '.[].name' | grep -qx 'no-changelog'; then
-            echo "no-changelog label: ok"
+          # The labels and description as they are now, not as the event that started this run saw them.
+          LABELS="$(gh api "repos/$REPO/issues/$PR_NUMBER/labels" --jq '.[].name')"
+          PR_BODY="$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '.body // ""')"
+          CHANGED_FILES="$(git diff --name-only "origin/${{ github.base_ref }}"...HEAD)"
+          export LABELS PR_BODY CHANGED_FILES
+          if bash scripts/ci/check-changelog-or-label.sh; then
             echo "### ✅ passed: Change · changelog entry or label" >> "$GITHUB_STEP_SUMMARY"
-            echo "This pull request has the \`no-changelog\` label." >> "$GITHUB_STEP_SUMMARY"
-          elif git diff --name-only "origin/${{ github.base_ref }}"...HEAD | grep -qx 'CHANGELOG.md'; then
-            echo "CHANGELOG.md touched: ok"
-            echo "### ✅ passed: Change · changelog entry or label" >> "$GITHUB_STEP_SUMMARY"
-            echo "This pull request changes CHANGELOG.md." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "::error::This PR does not touch CHANGELOG.md. Add an [Unreleased] entry, or apply the 'no-changelog' label when nothing ships and say why in the PR description (.claude/git-workflow.md)."
             {
               echo "### ❌ failed: Change · changelog entry or label"
-              echo "This pull request does not change CHANGELOG.md. Add an entry under [Unreleased], or apply the \`no-changelog\` label when nothing ships and say why in the description."
+              echo "Add an entry under [Unreleased] in CHANGELOG.md. The \`no-changelog\` label is for changes that ship nothing. If the change touches main sources (\`*/src/*Main/\`) and still needs no entry, add a line to the description that starts with \`No changelog because:\` and gives the reason."
             } >> "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
