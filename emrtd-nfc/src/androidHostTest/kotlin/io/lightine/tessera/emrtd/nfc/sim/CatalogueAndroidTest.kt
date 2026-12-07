@@ -769,18 +769,19 @@ class CatalogueAndroidTest {
             assertEquals(2, r.ending.attempts)
         }
 
-    // --- Pause, screen lock, reader option: OPEN DECISION G-07 ------------------------------------
+    // --- Pause, screen lock, multi-window, reader option: decided (TES-364 item 2, TES-382) ------
 
     /**
-     * G-07 / G-20, OPEN DECISION. The design (section 4, "Activity paused", "Screen locked") says the
-     * read ends as EndedBySystem; the code treats the platform turning reader mode off as a lost
-     * link and goes on when the document is found again within waitForReturnMillis. This pins the
-     * CURRENT behaviour: a pause of 10 s mid-read, then the screen back, ends Complete in attempt 2.
+     * G-07 / G-20, decided (TES-364 item 2, TES-382): the platform turning reader mode off (the
+     * Activity paused, the screen locked, the Activity paused in multi-window) is a lost link, and the
+     * read goes on when the document is found again within waitForReturnMillis. The SDK follows the
+     * Activity's pause and resume only, never its focus, so losing focus in multi-window changes
+     * nothing by itself. A pause of 10 s mid-read, then the screen back, ends Complete in attempt 2.
      * The earlier Tag fails its first connect while paused and is let go (TES-346); when the screen
      * is back, reader mode searches again and the platform hands over a new Tag.
      */
     @Test
-    fun g07_openDecision_activityPausedTenSecondsMidRead_currentlyResumesAndCompletes() =
+    fun g07_activityPausedTenSecondsMidRead_resumesAndCompletes() =
         simTest { flow ->
             script.fault(ChipFaultAction.LoseLink(0)) { c -> Shapes.midDg2(c).also { if (it) paused = true } }
             val (read, recorder) = start(deviceOptions(flow))
@@ -796,8 +797,9 @@ class CatalogueAndroidTest {
             assertEquals(2, recorder.ending.attempts)
         }
 
+    /** G-20, decided with G-07: a pause longer than waitForReturnMillis ends Partial with the loss. */
     @Test
-    fun g20_openDecision_screenLockedLongerThanTheReturnWait_currentlyPartialWithTheLoss() =
+    fun g20_screenLockedLongerThanTheReturnWait_endsPartialWithTheLoss() =
         simTest { flow ->
             script.fault(ChipFaultAction.LoseLink(0)) { c -> Shapes.midDg2(c).also { if (it) paused = true } }
             val (read, recorder) = start(deviceOptions(flow))
@@ -809,12 +811,12 @@ class CatalogueAndroidTest {
         }
 
     /**
-     * G-04, OPEN DECISION: the reader option switched off (a flagged platform API the SDK does not
-     * read) shows only as failing commands and connects. The design expects EndedBySystem(DISABLED);
-     * the code cannot tell it from a lost link, so it waits waitForReturnMillis and ends with the loss.
+     * G-04, decided (TES-364 item 5, TES-370): the reader option switched off (a flagged platform API
+     * the SDK does not read) shows only as failing commands and connects. The SDK cannot tell it from a
+     * lost link, so it waits waitForReturnMillis and ends with the loss; `cancel()` stops it sooner.
      */
     @Test
-    fun g04_openDecision_readerOptionOffMidRead_currentlyEndsWithTheLossAfterTheWait() =
+    fun g04_readerOptionOffMidRead_endsWithTheLossAfterTheWait() =
         simTest { flow ->
             script.fault(ChipFaultAction.Arm { paused = true }, match = Shapes.firstProtectedSelect)
             val r = read(deviceOptions(flow))

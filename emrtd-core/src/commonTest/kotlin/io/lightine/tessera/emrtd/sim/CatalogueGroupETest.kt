@@ -229,15 +229,15 @@ class CatalogueGroupETest {
             }
         }
 
-    // --- E-18, E-19: OPEN DECISIONS (current behaviour) -----------------------------------------------
+    // --- E-18, E-19: decided, kept as shipped (TES-364 item 7) ---------------------------------------
 
     @Test
-    fun e18_openDecision_efSodListingOtherGroupsThanEfCom_isReadAsTheUnionWithNoFactComparingTheLists() =
+    fun e18_efSodListingOtherGroupsThanEfCom_isReadAsTheUnionWithNoFactComparingTheLists() =
         runTest {
             withChips { c, keys ->
-                // OPEN DECISION (catalogue E-18; B51 LDS_H_90 to H_92 demand "failed"). Today the reader
-                // reads the union of the two lists (ReadFlow.listedDataGroups) and no check compares
-                // them. Options: add a fact (EfComMatchesSecurityObject) or accept as out of scope.
+                // Decided (catalogue E-18; B51 LDS_H_90 to H_92 demand "failed"; TES-364 item 7: keep,
+                // add a fact when a real document shows it). The reader reads the union of the two lists
+                // (ReadFlow.listedDataGroups) and no check compares them.
                 val dg11 =
                     io.lightine.tessera.emrtd.internal.pa.FakeGroups
                         .group(0x6B, 11)
@@ -269,12 +269,12 @@ class CatalogueGroupETest {
         }
 
     @Test
-    fun e19_openDecision_noFactChecksAHashOfEfCardSecurity() =
+    fun e19_noFactChecksAHashOfEfCardSecurity() =
         runTest {
             withChips { c, keys ->
-                // OPEN DECISION (catalogue E-19; B51 LDS_H_93). PassiveAuthentication hashes data groups
-                // only; EF.CardSecurity is checked by its own signature, and no check names its hash.
-                // Options: add a fact for an EF.CardSecurity hash in EF.SOD, or accept as out of scope.
+                // Decided (catalogue E-19; B51 LDS_H_93; TES-364 item 7: keep, add a fact when a real
+                // document shows it). PassiveAuthentication hashes data groups only; EF.CardSecurity is
+                // checked by its own signature, and no check names its hash.
                 val flow =
                     FakeReadFlowChip.build(
                         c,
