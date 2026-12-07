@@ -127,6 +127,9 @@ kotlin {
             // manifest entry for the rule's host ComponentActivity, and Robolectric's JVM Android runtime.
             implementation(libs.androidx.compose.ui.test.junit4)
             implementation(libs.androidx.compose.ui.test.manifest)
+            // Espresso 3.7.0 over the 3.5.0 the Compose test rule brings: 3.5.0 reads `InputManager.getInstance()`,
+            // which Android 17 (API 37) removed, so every Compose test at API 37 failed in its first idle wait.
+            implementation(libs.androidx.test.espresso.core)
             implementation(libs.robolectric)
             // Test-only (TES-124): runTest + virtual time to exercise awaitCameraActiveThenTimeout — the pure
             // suspend gate that starts each scan-session timer only once the camera preview is active — without

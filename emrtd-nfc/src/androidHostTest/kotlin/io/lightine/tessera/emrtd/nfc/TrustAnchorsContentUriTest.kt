@@ -15,7 +15,6 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
-import org.robolectric.annotation.Config
 import java.io.ByteArrayInputStream
 import java.io.FileNotFoundException
 import java.io.IOException
@@ -72,7 +71,6 @@ class FailingDocumentsProvider : ContentProvider() {
 
 /** TES-346: root certificates from a Storage Access Framework content address, every failure a typed problem. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
 class TrustAnchorsContentUriTest {
     private val context: Context get() = RuntimeEnvironment.getApplication()
     private val uri = Uri.parse("content://com.example.documents/document/roots")

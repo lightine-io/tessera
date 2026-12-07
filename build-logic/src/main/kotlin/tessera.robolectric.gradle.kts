@@ -24,6 +24,7 @@ val robolectricRuntimes =
     mapOf(
         "robolectricRuntimeApi34" to "robolectric-android-all-api34",
         "robolectricRuntimeApi23" to "robolectric-android-all-api23",
+        "robolectricRuntimeApi37" to "robolectric-android-all-api37",
     ).map { (name, alias) ->
         val scope =
             configurations.dependencyScope(name) {
@@ -58,4 +59,9 @@ class RobolectricDependencyDir(
 tasks.withType<Test>().matching { it.name == "testAndroidHostTest" }.configureEach {
     dependsOn(syncRobolectricRuntime)
     jvmArgumentProviders.add(RobolectricDependencyDir(layout.buildDirectory.dir("robolectric-runtime")))
+    // Robolectric's runtime for API 36 and later sets a file descriptor through the JDK's internal
+    // `jdk.internal.access` package (its ApplicationSharedMemory setup), which a JDK 17 or 21 test JVM
+    // keeps closed: without this the first test at API 37 fails with "Failed to interact with raw
+    // FileDescriptor internals".
+    jvmArgs("--add-opens=java.base/jdk.internal.access=ALL-UNNAMED")
 }

@@ -1321,6 +1321,19 @@ private fun Context.openAppSettings() {
 }
 
 /**
+ * The rotation of the display the [context] shows on. `Context.getDisplay()` (API 30+, Android 11) is the
+ * non-deprecated read; `WindowManager.defaultDisplay` was deprecated in API 30 and is used only BELOW 30, where
+ * `getDisplay()` does not exist (minSdk 23), so no deprecated API is ever called on a modern device.
+ */
+internal fun displayRotationOf(context: Context): Int =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        context.display.rotation
+    } else {
+        @Suppress("DEPRECATION")
+        (context.getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay.rotation
+    }
+
+/**
  * The live preview. The scanner ([CameraXMrzScanner]) owns the camera session and lifecycle; this
  * composable only draws and observes. One scanner is tied to this composition with its opt-in preview
  * armed, run while the preview is shown, and closed when it leaves. Only the `SurfaceRequest` surface
@@ -1401,18 +1414,7 @@ private fun CameraPreview(
         // or the display rotation changes; the scanner below is then restarted with it (TES-119).
         // The configuration is a key so an app that handles rotation itself (no activity restart) re-reads it.
         val configuration = LocalConfiguration.current
-        val displayRotation =
-            remember(context, configuration) {
-                // Context.getDisplay() (API 30+, Android 11) is the non-deprecated read of the display rotation.
-                // WindowManager.defaultDisplay was deprecated in API 30; it is used only BELOW 30, where
-                // getDisplay() does not exist (minSdk 23) — so no deprecated API is ever called on a modern device.
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    context.display.rotation
-                } else {
-                    @Suppress("DEPRECATION")
-                    (context.getSystemService(Context.WINDOW_SERVICE) as WindowManager).defaultDisplay.rotation
-                }
-            }
+        val displayRotation = remember(context, configuration) { displayRotationOf(context) }
         val viewport = rememberPreviewViewport(constraints, displayRotation)
 
         // Torch on/off, hoisted so the button reflects it and it survives recreation (rotation / process death).

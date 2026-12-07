@@ -67,7 +67,6 @@ private class FakeNfcState : NfcStateSource {
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
 class NfcReadinessTest {
     private val app: Application get() = RuntimeEnvironment.getApplication()
 
@@ -239,4 +238,30 @@ class NfcReadinessTest {
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals(1, heard.size)
     }
+
+    // The receiver's flags are the one place the API 33 check shows: RECEIVER_NOT_EXPORTED exists from Android 13
+    // (API level 33) on; below it the receiver is registered with no flag. Each test pins its level.
+
+    @Test
+    @Config(sdk = [23])
+    fun `below API 33 the platform receiver is registered with no flag`() {
+        val stop = PlatformNfcState.listen(app) { }
+        val flags = adapterStateReceivers().single().flags
+
+        assertEquals(0, flags and Context.RECEIVER_NOT_EXPORTED)
+        stop()
+    }
+
+    @Test
+    @Config(sdk = [34, 37])
+    fun `from API 33 the platform receiver is registered as not exported`() {
+        val stop = PlatformNfcState.listen(app) { }
+        val flags = adapterStateReceivers().single().flags
+
+        assertEquals(Context.RECEIVER_NOT_EXPORTED, flags and Context.RECEIVER_NOT_EXPORTED)
+        stop()
+    }
+
+    private fun adapterStateReceivers() =
+        shadowOf(app).registeredReceivers.filter { it.intentFilter.hasAction(NfcAdapter.ACTION_ADAPTER_STATE_CHANGED) }
 }

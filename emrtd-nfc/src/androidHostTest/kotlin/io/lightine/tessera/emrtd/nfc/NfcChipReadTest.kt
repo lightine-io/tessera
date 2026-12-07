@@ -32,7 +32,6 @@ import org.junit.After
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -288,7 +287,6 @@ internal fun theAdapter(): NfcAdapter =
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
 class NfcChipReadTest {
     // A new key for each use: the entry point clears the key of a read at its ending.
     private val options get() = ChipReadOptions(ChipAccessKey.Can("123456"), setOf(1, 2))

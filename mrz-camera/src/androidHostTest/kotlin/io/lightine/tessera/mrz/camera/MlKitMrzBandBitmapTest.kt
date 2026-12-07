@@ -20,8 +20,10 @@ import kotlin.test.assertEquals
  * (`ImageProxy.toBitmap()`) or real memory use; those need a device.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
+// Native graphics needs API 26 or later: below it Robolectric draws with its legacy shadows (no real pixels or
+// font metrics), so this class leaves out the API 23 level the other host tests run on.
+@Config(sdk = [34, 37])
 class MlKitMrzBandBitmapTest {
     @Test
     fun band_is_upright_and_from_the_crop_rect_for_every_rotation() {

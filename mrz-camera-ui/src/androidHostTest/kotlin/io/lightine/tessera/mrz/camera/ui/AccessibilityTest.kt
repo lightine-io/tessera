@@ -40,7 +40,7 @@ import kotlin.time.Instant
  * rationale; TES-A-70.)
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [23, 34, 37])
 class AccessibilityTest {
     @get:Rule
     val composeRule = createComposeRule()

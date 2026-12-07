@@ -14,7 +14,6 @@ import io.lightine.tessera.types.errors.NfcNoAnswer
 import kotlinx.coroutines.test.runTest
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -43,7 +42,6 @@ private const val DISCOVERY_MILLIS = 100L
  * [DISCOVERY_MILLIS].
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
 class DeadTagAndroidTest {
     private fun simTest(block: suspend AndroidSim.(FlowChip) -> Unit) =
         runTest {
