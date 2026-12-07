@@ -11,6 +11,8 @@
 version: 2
 updates:
   # Gradle / Kotlin dependencies (build.gradle.kts + libs.versions.toml).
+  # Every Gradle bump PR fails dependency verification until a maintainer runs
+  # scripts/update-dependency-verification.sh on its branch and commits gradle/ (TES-402).
   # Version-update PRs are OFF (limit 0): versions move only at the six-monthly
   # dependency cadence (.claude/skills/dependency-upgrade-cadence/SKILL.md). Security
   # updates are a separate repo setting and are not subject to this limit - an alert

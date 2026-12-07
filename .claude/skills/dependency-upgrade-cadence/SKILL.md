@@ -37,6 +37,11 @@ Spotless and ktlint, runtime and test dependencies, settings plugins.
 4. Ship two or three focused PRs: toolchain (Kotlin, KMP, Gradle, JDK); dev tooling and
    the wrapper; runtime and test dependencies with docs. Precedent: GitHub #257, shipped
    as #258, #259, and a docs PR.
+5. Every PR that changes a dependency (a Dependabot security bump too) runs
+   `bash scripts/update-dependency-verification.sh` on its branch (macOS with Xcode and the
+   Android SDK, about 10 minutes) and commits `gradle/`. Review the diff: new versions only; a
+   changed hash for an existing version, or a new key for a group already trusted, is a red
+   flag (TES-402). Without it the build fails verification.
 
 ## Also, each time
 
