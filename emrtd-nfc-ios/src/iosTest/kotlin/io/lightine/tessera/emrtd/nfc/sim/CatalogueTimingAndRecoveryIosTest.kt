@@ -123,13 +123,13 @@ class CatalogueTimingAndRecoveryIosTest {
         }
 
     /**
-     * I-03, OPEN DECISION (catalogue I-03, NPR#206: a PACE handshake alone can take about 10 s on
-     * some chips). Current behaviour: the 5 s command limit turns every slow PACE step into a lost
-     * link, so such a chip is never read; the budget ends the read with the time-out. Options: a
-     * longer limit for PACE steps only, a setting, or accept.
+     * I-03, decided, kept as shipped (TES-364 item 6: no device showed a PACE time-out). Catalogue
+     * I-03, NPR#206: a PACE handshake alone can take about 10 s on some chips. The 5 s command limit
+     * turns every slow PACE step into a lost link, so such a chip is never read; the budget ends the
+     * read with the time-out.
      */
     @Test
-    fun i03_openDecision_paceStepOfSevenSeconds_everyAttemptTimesOut() =
+    fun i03_paceStepOfSevenSeconds_everyAttemptTimesOut() =
         simTest(build = { keys -> FakeReadFlowChip.build(chipCrypto(), keys, FlowAccess.PACE_ONLY, startInApplication = true) }) { flow ->
             script.latencyMillis = { 0L }
             script.fault(ChipFaultAction.Delay(7_000), times = 99) { it.ins == 0x86 }

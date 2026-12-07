@@ -126,6 +126,9 @@ import kotlin.jvm.JvmOverloads
  *   and goes on when the screen is back and the document is found again, within
  *   [NfcReadSettings.waitForReturnMillis]. Your app may also [cancel] in `onPause`; the SDK does
  *   not watch the Activity.
+ * - Multi-window: the read follows only the Activity's pause and resume, never its focus. Losing
+ *   focus to the other window changes nothing by itself; if the system pauses the Activity, the
+ *   pause rule above applies.
  * - One read at a time in the app: [start] while another read has not ended ends at once with
  *   [ChipReadEnding.NotStarted] and [NfcUnavailable.Reason.READ_IN_PROGRESS]. A read waiting for a
  *   document waits until [NfcReadSettings.waitForDocumentMillis] passes, which by default is 2 minutes ([NfcReadSettings.NO_LIMIT] is never):
