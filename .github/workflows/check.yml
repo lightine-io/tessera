@@ -72,6 +72,15 @@ concurrency:
 # Xcode 26.4 for Kotlin 2.4.20-2.4.21 (https://kotlinlang.org/docs/multiplatform/multiplatform-compatibility-guide.html);
 # macos-26 carries Xcode_26.4.1.app (https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md).
 # Bump it with the Kotlin version, in the dependency cadence.
+# Who writes the Gradle cache (setup-gradle, TES-397). Every run that may write saves a new entry of
+# about 1 GB per job, so writing from every job on each merge kept the Actions cache above 8 GB.
+# - JVM and Android (Linux, most of the size, little gain): only the weekly run and a manual run on
+#   main write; every other run reads the latest entry.
+# - iOS: writes on every push to main, because its Kotlin/Native links come from the build cache and
+#   a stale cache costs minutes.
+# - Maven artifacts: reads only; it restores the iOS job's entry (same OS).
+# A dependency added since the last write is downloaded until the next one; after a dependency
+# upgrade, run this workflow by hand on main to refresh the Linux entries at once.
 env:
   XCODE_VERSION: "26.4.1"
 
@@ -145,7 +154,7 @@ jobs:
         id: set-up-the-build
         uses: ./.github/actions/setup-build
         with:
-          gradle-cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          gradle-cache-read-only: ${{ !(github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')) }}
 
       - name: Run gradle check (build, format, tests, API dumps)
         id: gradle-check
@@ -186,7 +195,7 @@ jobs:
         uses: ./.github/actions/setup-build
         with:
           android-sdk: "true"
-          gradle-cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          gradle-cache-read-only: ${{ !(github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')) }}
 
       # Compiles every module's androidMain (the core modules and mrz-camera's ML Kit recognizer
       # + CameraX scanner). Most host tests run in the `check` job via each module's jvm target;
@@ -261,7 +270,7 @@ jobs:
         with:
           xcode-version: ${{ env.XCODE_VERSION }}
           android-sdk: "true"
-          gradle-cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          gradle-cache-read-only: true
 
       - name: Publish all modules to the local Maven repo (unsigned)
         id: publish-to-maven-local
