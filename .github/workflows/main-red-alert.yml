@@ -21,6 +21,7 @@ permissions:
   contents: read
   issues: write
   actions: read
+  checks: read
 
 concurrency:
   group: main-red-alert
@@ -31,7 +32,10 @@ jobs:
     name: Main · red check reported
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    if: github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'schedule'
+    # A re-run that runner-retry.yml started reports itself (its triggering actor is the Actions bot).
+    if: >-
+      (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'schedule')
+      && github.event.workflow_run.triggering_actor.login != 'github-actions[bot]'
     steps:
       - name: Check out the alert script
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -41,6 +45,7 @@ jobs:
 
       - name: Open, update or close the main-red issue
         env:
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           CONCLUSION: ${{ github.event.workflow_run.conclusion }}
@@ -48,6 +53,12 @@ jobs:
           SHA: ${{ github.event.workflow_run.head_sha }}
           RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
+          # A first attempt that failed only for want of a runner is re-run by runner-retry.yml,
+          # which reports the result itself; opening an issue now would be a false alarm.
+          if [ "$CONCLUSION" = "failure" ] && [ "$ATTEMPT" = "1" ] && bash scripts/ci/runner-capacity-only.sh; then
+            echo "Only a runner shortage: runner-retry.yml runs it again and reports the result."
+            exit 0
+          fi
           FAILED_JOBS=$(gh run view "$RUN_ID" -R "$REPO" --json jobs \
             --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out") | .name' 2>/dev/null || true)
           export FAILED_JOBS
