@@ -81,6 +81,9 @@ maintainer. Record the results as a comment on the release card.
    `gh pr list --repo lightine-io/tessera-swift --state merged --search "merged:>=<date of the last tag>"`,
    and for each PR find its line under `[Unreleased]` or the words "no changelog" with a
    reason in its body. A PR with neither gets an entry before the tag.
+   For each of those PRs that ships to users, its card (the `TES-n` in its title) is in
+   Staging, so the release step sets its "Fixed in"; a card moved to Done by hand goes
+   back to Staging before the tag (how-we-work, "Triage"; TES-425).
 10. **tessera-swift builds against this release's framework.**
     `scripts/test-swift-against-local-framework.sh` exits 0. It builds the XCFramework,
     copies it into `../tessera-swift/.local-xcframework/`, and runs tessera-swift's tests
