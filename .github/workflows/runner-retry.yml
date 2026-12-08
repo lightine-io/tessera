@@ -1,0 +1,83 @@
+# Runs a red `Pull request and main` run (check.yml) once more when it failed only because GitHub had
+# no runner for a job (TES-397). That happened to about 1 run in 5 in late 2026, all on macOS
+# runners, and each one was a false red that someone had to notice and re-run by hand.
+#
+# Only the first attempt is re-run, so a lasting shortage stays red. The decision is in
+# scripts/ci/runner-capacity-only.sh: every job that did not pass was cancelled with GitHub's
+# "not acquired by Runner" note. For a run on main, this job waits for the new attempt and then
+# reports it to the main-red issue itself (scripts/ci/main-red-alert.sh); the alert workflow skips
+# the first attempt in that case, so a shortage that the retry fixes opens no issue.
+#
+# Security: workflow_run runs the default branch's copy of this file and checks out only
+# scripts/ci from it; nothing from the pull request runs here.
+
+name: Runner retry
+run-name: "Runner retry · ${{ github.event.workflow_run.display_title }}"
+
+on:
+  workflow_run:
+    # Matches the workflow's NAME: rename check.yml's `name:` and this line together.
+    workflows: ["Pull request and main"]
+    types: [completed]
+
+permissions:
+  contents: read
+  actions: write
+  checks: read
+  issues: write
+
+jobs:
+  retry:
+    name: CI · re-run after a runner shortage
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-latest
+    # The re-run's macOS jobs take up to 40 minutes, plus a long wait for a runner in a shortage.
+    timeout-minutes: 150
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      EVENT: ${{ github.event.workflow_run.event }}
+      BRANCH: ${{ github.event.workflow_run.head_branch }}
+    steps:
+      - name: Check out the CI scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/ci
+          persist-credentials: false
+
+      - name: Decide whether a runner shortage caused it
+        id: decide
+        run: |
+          if bash scripts/ci/runner-capacity-only.sh; then
+            echo "retry=true" >> "$GITHUB_OUTPUT"
+            echo "Only a runner shortage made this run red: running the failed jobs again." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "retry=false" >> "$GITHUB_OUTPUT"
+            echo "A real result made this run red: nothing to re-run." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Run the failed jobs again and wait for them
+        if: steps.decide.outputs.retry == 'true'
+        id: rerun
+        run: |
+          gh run rerun "$RUN_ID" -R "$REPO" --failed
+          sleep 20
+          if gh run watch "$RUN_ID" -R "$REPO" --exit-status --interval 60 > /dev/null; then
+            echo "conclusion=success" >> "$GITHUB_OUTPUT"
+          else
+            echo "conclusion=failure" >> "$GITHUB_OUTPUT"
+          fi
+          echo "The second attempt ended: $(gh run view "$RUN_ID" -R "$REPO" --json conclusion --jq .conclusion)." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Report a run on main to the main-red issue
+        if: steps.decide.outputs.retry == 'true' && (env.EVENT == 'push' || env.EVENT == 'schedule') && env.BRANCH == 'main'
+        env:
+          CONCLUSION: ${{ steps.rerun.outputs.conclusion }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          FAILED_JOBS=$(gh run view "$RUN_ID" -R "$REPO" --json jobs \
+            --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "timed_out" or .conclusion == "cancelled") | .name' 2>/dev/null || true)
+          export FAILED_JOBS
+          bash scripts/ci/main-red-alert.sh

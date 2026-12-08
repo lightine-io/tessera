@@ -22,7 +22,9 @@ example) gets one branch and one PR at the end.
   CI jobs run (the repository rules and their tests, `./gradlew check`, and the Android
   tasks when an Android SDK is set up), stops at the first failure, and prints the command
   that repeats it. `rules`, `jvm` or `android` as its argument runs one part. The macOS
-  checks (iOS, Maven artifacts) run on CI only.
+  checks (iOS, Maven artifacts) run on CI only, and a pull request skips them when it changes
+  only Markdown, `.claude/`, hooks, their tests or other workflows
+  (`scripts/ci/needs-macos-checks.sh` has the list).
 - `CHANGELOG.md` entry under `[Unreleased]` (Keep a Changelog groups), or the
   `no-changelog` label when nothing ships. CI `Change · changelog entry or label` checks
   for one or the other; the label also tells the board the issue is Done at merge.
@@ -82,5 +84,9 @@ the main checkout: `git worktree remove .claude/worktrees/<name>`.
 After the merge, the `Pull request and main` workflow (`check.yml`) runs again on `main`. A red run there opens an issue labelled
 `main-red` by itself (`main-red-alert.yml`) and the issue closes when `main` is green again.
 While that issue is open, fix `main` or run the failed job again before merging anything else:
-every new pull request would start from a broken base. tessera-swift has no such alert yet
+every new pull request would start from a broken base.
+
+A run that failed only because GitHub had no runner for a job (the job is cancelled with "not
+acquired by Runner") is run again once by itself (`runner-retry.yml`). On main, the alert waits for
+that second attempt, so such a shortage opens no issue unless it lasts. tessera-swift has no such alert yet
 (TES-399): look at its check on `main` after a merge there.
