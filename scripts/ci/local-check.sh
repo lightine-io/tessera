@@ -1,16 +1,31 @@
 #!/usr/bin/env bash
 # Runs on your machine what the Linux CI jobs run (check.yml): the repository rules and their
 # script tests (`Change · repository rules hold`), the JVM job's Gradle command and the Android
-# job's Gradle command. Stops at the first failure and prints which check failed and the command
+# job's Gradle command; the `ios` group runs the iOS job on a Mac. Stops at the first failure and prints which check failed and the command
 # that repeats it. Needs no GitHub variables; a check that needs something only CI or a set-up
-# machine has is skipped with the reason. The macOS jobs (iOS, Maven artifacts) are not run here.
+# machine has is skipped with the reason. The Maven artifacts job is not run here, and the iOS job
+# only when you ask for `ios` (10 to 20 minutes, so it is not in `all`).
 #
 # Run from the repo root:
 #   bash scripts/ci/local-check.sh            everything below, in this order
 #   bash scripts/ci/local-check.sh rules      the repository rules only (seconds)
 #   bash scripts/ci/local-check.sh jvm        ./gradlew check
 #   bash scripts/ci/local-check.sh android    the Android job's tasks (needs the Android SDK)
-#   bash scripts/ci/local-check.sh --list     print the checks and their commands, run nothing
+#   bash scripts/ci/local-check.sh ios        the iOS job: its Gradle tasks, then the iOS 15 symbols
+#                                             check (macOS with Xcode only; not part of `all`)
+#   bash scripts/ci/local-check.sh --list     print all the checks, `ios` included, and their commands, run nothing
+#
+# Clean builds: Gradle reuses earlier results, so a run can pass here where CI (which starts from
+# empty build folders) fails, for example when an opt-in mark in one module makes another
+# module's tests stop compiling (#459). `--clean` adds `--rerun-tasks` to every Gradle call:
+# every task runs again and none is taken from the up-to-date check or the build cache, while
+# downloaded dependencies and Kotlin/Native toolchains stay (a `clean` task would delete build
+# folders and still reuse the build cache, and costs more for the same effect). The script turns
+# `--clean` on by itself when the branch changes build files (`*.gradle.kts`, `gradle/`,
+# `build-logic/`) or adds or removes an opt-in line (`OptIn`, `RequiresOptIn`, `optIn(`)
+# compared with origin/main, uncommitted changes included. `--no-clean` turns that off.
+# Costs about 75 s more for `./gradlew check`.
+#   bash scripts/ci/local-check.sh --clean jvm
 #
 # The commands match check.yml step for step; scripts/test/local-check.test.sh fails when they drift.
 set -uo pipefail
@@ -19,14 +34,37 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../.." || exit 1
 
 ANDROID_TASKS="compileAndroidMain lintAndroidMain :mrz-camera:testAndroidHostTest :mrz-camera-ui:testAndroidHostTest :types:testAndroidHostTest :mrz-core:testAndroidHostTest :telemetry:testAndroidHostTest :mrz-ocr-core:testAndroidHostTest :emrtd-core:testAndroidHostTest :emrtd-nfc:testAndroidHostTest :mrz-camera:verifyMlKitBundledModel"
 
+IOS_TASKS="iosSimulatorArm64Test compileKotlinIosArm64 :mrz-camera-ios:assembleTesseraCoreDebugXCFramework :mrz-camera-ios:checkTesseraFrameworkHeader :mrz-camera-ios:checkKotlinAbi :emrtd-nfc-ios:checkKotlinAbi :emrtd-core:checkKotlinAbi :mrz-camera-ios:checkOpenSslSymbolClash"
+IOS_SYMBOLS="scripts/check-ios-framework-symbols.sh mrz-camera-ios/build/XCFrameworks/debug/TesseraCore.xcframework"
+
 listing=0
 group="all"
-case "${1:-}" in
-  --list) listing=1 ;;
-  "" | all) ;;
-  rules | jvm | android) group="$1" ;;
-  *) echo "Usage: bash scripts/ci/local-check.sh [rules|jvm|android|--list]" >&2; exit 2 ;;
-esac
+clean=auto
+for arg in "$@"; do
+  case "$arg" in
+    --list) listing=1 ;;
+    --clean) clean=yes ;;
+    --no-clean) clean=no ;;
+    all | rules | jvm | android | ios) group="$arg" ;;
+    *) echo "Usage: bash scripts/ci/local-check.sh [--clean|--no-clean] [rules|jvm|android|ios|--list]" >&2; exit 2 ;;
+  esac
+done
+
+# Does the branch change what a clean build would notice? Build files, or an opt-in line.
+needs_clean() {
+  git rev-parse --verify -q origin/main > /dev/null || return 1
+  git diff --name-only origin/main 2> /dev/null | grep -Eq '(\.gradle\.kts$|^gradle/|^build-logic/)' && return 0
+  git diff -U0 origin/main -- '*.kt' 2> /dev/null | grep -E '^[+-][^+-]' | grep -Eq 'OptIn|optIn\('
+}
+
+gradle_flags=""
+if [ "$listing" -eq 0 ]; then
+  if [ "$clean" = auto ] && needs_clean; then
+    clean=yes
+    echo "The branch changes build files or an opt-in mark: running Gradle with --rerun-tasks (--no-clean turns this off)."
+  fi
+  [ "$clean" = yes ] && gradle_flags="--rerun-tasks "
+fi
 
 # check <name> <command>: runs the command; on failure says which check failed and how to repeat it.
 check() {
@@ -75,7 +113,7 @@ rules() {
 }
 
 jvm() {
-  check "JVM: gradle check" "./gradlew check"
+  check "JVM: gradle check" "./gradlew ${gradle_flags}check"
 }
 
 android() {
@@ -84,11 +122,30 @@ android() {
     skip "Android: gradle tasks" "no Android SDK found (set ANDROID_HOME, or sdk.dir in local.properties)"
     return 0
   fi
-  check "Android: gradle tasks" "./gradlew $ANDROID_TASKS"
+  check "Android: gradle tasks" "./gradlew ${gradle_flags}$ANDROID_TASKS"
+}
+
+# The iOS job: its Gradle step, then its symbols step, as in check.yml (job ios-compile).
+ios() {
+  if [ "$listing" -eq 0 ]; then
+    if [ "$(uname -s)" != "Darwin" ]; then
+      skip "iOS: gradle tasks and framework symbols" "not macOS"
+      return 0
+    fi
+    local dev
+    dev="$(xcode-select -p 2> /dev/null)"
+    if [ -z "$dev" ] || [ ! -d "$dev/Platforms/iPhoneOS.platform" ]; then
+      skip "iOS: gradle tasks and framework symbols" "Xcode is not installed or not selected (xcode-select -p)"
+      return 0
+    fi
+  fi
+  check "iOS: gradle tasks" "./gradlew ${gradle_flags}$IOS_TASKS"
+  check "iOS: framework symbols" "$IOS_SYMBOLS"
 }
 
 case "$group" in
-  all) rules; jvm; android ;;
+  all) rules; jvm; android; [ "$listing" -eq 1 ] && ios ;; # `ios` is only listed, not run, by `all`
+  ios) ios ;;
   rules) rules ;;
   jvm) jvm ;;
   android) android ;;

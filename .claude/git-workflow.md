@@ -21,8 +21,11 @@ example) gets one branch and one PR at the end.
 - `./gradlew spotlessApply`, then `bash scripts/ci/local-check.sh`: it runs what the Linux
   CI jobs run (the repository rules and their tests, `./gradlew check`, and the Android
   tasks when an Android SDK is set up), stops at the first failure, and prints the command
-  that repeats it. `rules`, `jvm` or `android` as its argument runs one part. The macOS
-  checks (iOS, Maven artifacts) run on CI only.
+  that repeats it. `rules`, `jvm` or `android` as its argument runs one part. It reuses
+  earlier build results, so add `--clean` (Gradle `--rerun-tasks`, about 75 s more) before a
+  push that changes build files or opt-in marks (the script turns it on by itself then), and run
+  `ios` on a Mac before a push that changes iOS code (10 to 20 minutes, not in the default run).
+  The Maven artifacts check runs on CI only.
 - `CHANGELOG.md` entry under `[Unreleased]` (Keep a Changelog groups), or the
   `no-changelog` label when nothing ships. CI `Change · changelog entry or label` checks
   for one or the other; the label also tells the board the issue is Done at merge.

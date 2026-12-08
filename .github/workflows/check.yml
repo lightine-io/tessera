@@ -354,7 +354,7 @@ jobs:
           JOB_STATUS: ${{ job.status }}
           STEPS: ${{ toJSON(steps) }}
           TEST_RESULTS: "true"
-          REPEAT: ./gradlew iosSimulatorArm64Test compileKotlinIosArm64 :mrz-camera-ios:assembleTesseraCoreDebugXCFramework :mrz-camera-ios:checkTesseraFrameworkHeader :mrz-camera-ios:checkKotlinAbi :emrtd-nfc-ios:checkKotlinAbi :emrtd-core:checkKotlinAbi :mrz-camera-ios:checkOpenSslSymbolClash (macOS)
+          REPEAT: bash scripts/ci/local-check.sh ios (macOS with Xcode; runs the Gradle step and the iOS 15 symbols check above)
         run: python3 -I scripts/ci/job-summary.py
 
   # Cheap repository checks, hermetic and fast. Every rule here can fail a merge (through
