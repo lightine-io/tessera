@@ -72,6 +72,11 @@ concurrency:
 # Xcode 26.4 for Kotlin 2.4.20-2.4.21 (https://kotlinlang.org/docs/multiplatform/multiplatform-compatibility-guide.html);
 # macos-26 carries Xcode_26.4.1.app (https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md).
 # Bump it with the Kotlin version, in the dependency cadence.
+# The Gradle cache (setup-gradle) is written only by the weekly run and by a manual run on main, and
+# every other run reads it (TES-397). setup-gradle writes a new entry of about 1 GB per job on every run
+# that may write, so writing on each merge kept the repository's Actions cache above 8 GB. A dependency
+# added since the last write is downloaded until the next one; after a dependency upgrade, run this
+# workflow by hand on main to refresh the cache at once.
 env:
   XCODE_VERSION: "26.4.1"
 
@@ -145,7 +150,7 @@ jobs:
         id: set-up-the-build
         uses: ./.github/actions/setup-build
         with:
-          gradle-cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          gradle-cache-read-only: ${{ !(github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')) }}
 
       - name: Run gradle check (build, format, tests, API dumps)
         id: gradle-check
@@ -186,7 +191,7 @@ jobs:
         uses: ./.github/actions/setup-build
         with:
           android-sdk: "true"
-          gradle-cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          gradle-cache-read-only: ${{ !(github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')) }}
 
       # Compiles every module's androidMain (the core modules and mrz-camera's ML Kit recognizer
       # + CameraX scanner). Most host tests run in the `check` job via each module's jvm target;
@@ -261,7 +266,7 @@ jobs:
         with:
           xcode-version: ${{ env.XCODE_VERSION }}
           android-sdk: "true"
-          gradle-cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          gradle-cache-read-only: ${{ !(github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')) }}
 
       - name: Publish all modules to the local Maven repo (unsigned)
         id: publish-to-maven-local
@@ -315,7 +320,7 @@ jobs:
         uses: ./.github/actions/setup-build
         with:
           xcode-version: ${{ env.XCODE_VERSION }}
-          gradle-cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          gradle-cache-read-only: ${{ !(github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')) }}
 
       # Compiles every module's iOS targets and runs the common host tests on the simulator.
       # iosSimulatorArm64Test compiles + runs (the simulator executes Apple-Silicon test binaries);
