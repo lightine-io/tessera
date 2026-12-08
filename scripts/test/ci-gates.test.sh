@@ -1,35 +1,43 @@
 #!/usr/bin/env bash
-# Tests for scripts/ci/needs-macos-checks.sh and scripts/ci/runner-capacity-only.sh (TES-397).
+# Tests for scripts/ci/which-checks.sh and scripts/ci/runner-capacity-only.sh (TES-397).
 # Hermetic: no network; runner-capacity-only.sh gets a fake `gh` that answers from temp files
 # (it ignores --jq and returns what the real call would print after the filter).
 # Run: bash scripts/test/ci-gates.test.sh
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-needs="$here/../ci/needs-macos-checks.sh"
+which="$here/../ci/which-checks.sh"
 capacity="$here/../ci/runner-capacity-only.sh"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 fail=0
 
-# --- needs-macos-checks.sh ---
-expect_macos() { # expect_macos <true|false> <label> <paths...>
+# --- which-checks.sh ---
+expect_jobs() { # expect_jobs "<jvm android ios maven as t/f>" <label> <paths...>
   local want="$1" label="$2" got
   shift 2
-  got=$(printf '%s\n' "$@" | bash "$needs" 2>/dev/null)
-  [ "$got" = "macos=$want" ] || { echo "  FAIL: $label: got '$got', want macos=$want"; fail=1; }
+  got=$(printf '%s\n' "$@" | bash "$which" 2>/dev/null | sed -E 's/^[a-z]+=//; s/true/t/; s/false/f/' | tr '\n' ' ')
+  [ "$got" = "$want " ] || { echo "  FAIL: $label: got '$got', want '$want'"; fail=1; }
 }
-expect_macos false "docs only" README.md CHANGELOG.md llms.txt
-expect_macos false "session rules and hooks" .claude/how-we-work.md scripts/hooks/x.sh scripts/test/x.test.sh
-expect_macos false "other workflows and templates" .github/workflows/board-check.yml .github/pull_request_template.md
-expect_macos true "main source" README.md mrz-core/src/commonMain/kotlin/A.kt
-expect_macos true "build file" gradle/libs.versions.toml
-expect_macos true "check.yml itself" .github/workflows/check.yml
-expect_macos true "shared build action" .github/actions/setup-build/action.yml
-expect_macos true "CI scripts" scripts/ci/job-summary.py
-expect_macos true "release script" scripts/check-ios-framework-symbols.sh
-got=$(printf '' | bash "$needs" 2>/dev/null)
-[ "$got" = "macos=true" ] || { echo "  FAIL: empty list: got '$got', want macos=true"; fail=1; }
+#            jvm android ios maven
+expect_jobs "f f f f" "docs only" README.md CHANGELOG.md llms.txt
+expect_jobs "f f f f" "session rules and hooks" .claude/how-we-work.md scripts/hooks/x.sh scripts/test/x.test.sh
+expect_jobs "f f f f" "other workflows and templates" .github/workflows/board-check.yml .github/pull_request_template.md
+expect_jobs "t t f f" "Android source set" mrz-core/src/androidMain/kotlin/A.kt README.md
+expect_jobs "t t f f" "Android-only module and its API dump" mrz-camera-ui/src/androidMain/kotlin/A.kt emrtd-nfc/api/android/emrtd-nfc.api
+expect_jobs "f f t f" "iOS source sets" mrz-core/src/iosMain/kotlin/A.kt emrtd-core/src/nativeInterop/x.def
+expect_jobs "f f t f" "iOS-only module and its API dump" mrz-camera-ios/src/iosTest/kotlin/A.kt emrtd-nfc-ios/api/emrtd-nfc-ios.klib.api
+expect_jobs "t f f t" "JVM source set" emrtd-pcsc/src/jvmMain/kotlin/A.kt
+expect_jobs "t t t f" "Android and iOS together" mrz-camera/src/androidMain/A.kt mrz-camera-ios/src/iosMain/B.kt
+expect_jobs "t t t t" "shared code" mrz-core/src/commonMain/kotlin/A.kt
+expect_jobs "t t t t" "build file of a one-platform module" mrz-camera/build.gradle.kts
+expect_jobs "t t t t" "version catalog" gradle/libs.versions.toml
+expect_jobs "t t t t" "check.yml itself" .github/workflows/check.yml
+expect_jobs "t t t t" "shared build action" .github/actions/setup-build/action.yml
+expect_jobs "t t t t" "CI scripts" scripts/ci/job-summary.py
+expect_jobs "t t t t" "an unknown kind of file" tools/photo-bench/results.txt
+got=$(printf '' | bash "$which" 2>/dev/null | tr '\n' ' ')
+[ "$got" = "jvm=true android=true ios=true maven=true " ] || { echo "  FAIL: empty list: got '$got'"; fail=1; }
 
 # --- runner-capacity-only.sh ---
 cat > "$tmp/gh" <<EOF
