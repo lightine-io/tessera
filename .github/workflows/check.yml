@@ -78,10 +78,11 @@ env:
 # Each job below starts by noting the time and ends with `Write the job summary` (if: always()),
 # which writes its section of the run summary and the outputs `Ready to merge` reads.
 jobs:
-  # Decides whether the macOS jobs (iOS, Maven artifacts) run (TES-397). On a pull request they run
-  # only when a changed file can alter what they build or run (scripts/ci/needs-macos-checks.sh says
-  # which files cannot); on main, the weekly run and a manual run they always run. A skipped job
-  # passes `Ready to merge`; this job is in its `needs`, so if it fails, nothing merges.
+  # Decides which build jobs run (TES-397). On a pull request a job runs only when a changed file can
+  # affect it (scripts/ci/which-checks.sh has the rules: docs run none, Android-only code skips iOS,
+  # iOS-only code skips Android, shared code and build files run all); on main, the weekly run and a
+  # manual run every job runs. A skipped job passes `Ready to merge`; this job is in its `needs`, so
+  # if it fails, nothing merges. The repository rules always run.
   changes:
     name: Change · which checks it needs
     runs-on: ubuntu-latest
@@ -91,7 +92,10 @@ jobs:
       pull-requests: read
     outputs:
       title: Change · which checks it needs
-      macos: ${{ steps.decide.outputs.macos }}
+      jvm: ${{ steps.decide.outputs.jvm }}
+      android: ${{ steps.decide.outputs.android }}
+      ios: ${{ steps.decide.outputs.ios }}
+      maven: ${{ steps.decide.outputs.maven }}
     steps:
       - name: Check out the decision script
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -108,19 +112,21 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           if [ "$EVENT" != "pull_request" ]; then
-            echo "macos=true" >> "$GITHUB_OUTPUT"
-            echo "macOS jobs run: $EVENT event." | tee -a "$GITHUB_STEP_SUMMARY"
+            printf 'jvm=true\nandroid=true\nios=true\nmaven=true\n' >> "$GITHUB_OUTPUT"
+            echo "Every job runs: $EVENT event." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           # The files API lists at most 3000 files; a list that long counts as needing everything.
           gh api --paginate "repos/$REPO/pulls/$PR/files?per_page=100" \
             --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/files"
           if [ "$(wc -l < "$RUNNER_TEMP/files")" -ge 3000 ]; then : > "$RUNNER_TEMP/files"; fi
-          bash scripts/ci/needs-macos-checks.sh < "$RUNNER_TEMP/files" 2> "$RUNNER_TEMP/reason" >> "$GITHUB_OUTPUT"
+          bash scripts/ci/which-checks.sh < "$RUNNER_TEMP/files" 2> "$RUNNER_TEMP/reason" >> "$GITHUB_OUTPUT"
           tee -a "$GITHUB_STEP_SUMMARY" < "$RUNNER_TEMP/reason"
 
   check:
     name: JVM · builds, format, tests and API checks pass
+    needs: changes
+    if: needs.changes.outputs.jvm == 'true'
     runs-on: ubuntu-latest
     # Time limit: median 2 min, p90 5; a hung run stops here instead of at GitHub's 6-hour default.
     timeout-minutes: 20
@@ -158,6 +164,8 @@ jobs:
 
   android-compile:
     name: Android · builds, lint, tests and model check pass
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
     runs-on: ubuntu-latest
     # Time limit: median 1.6 min, p90 3.5; a hung run stops here instead of at GitHub's 6-hour default.
     timeout-minutes: 20
@@ -229,7 +237,7 @@ jobs:
   publish-smoke:
     name: Product · Maven artifacts complete and usable
     needs: changes
-    if: needs.changes.outputs.macos == 'true'
+    if: needs.changes.outputs.maven == 'true'
     runs-on: macos-26
     # Time limit: median 6 min, p90 8; a hung macOS run stops here instead of at GitHub's 6-hour default.
     timeout-minutes: 25
@@ -285,7 +293,7 @@ jobs:
   ios-compile:
     name: iOS · builds, tests, API and framework checks pass
     needs: changes
-    if: needs.changes.outputs.macos == 'true'
+    if: needs.changes.outputs.ios == 'true'
     # Apple targets can only be built on macOS (Kotlin/Native links against the Xcode toolchain);
     # a Linux runner cannot build them at all. macos-26 with the Xcode pinned in XCODE_VERSION, which Konan uses.
     runs-on: macos-26
@@ -446,8 +454,8 @@ jobs:
   # checks", docs.github.com, read 2026-11-29: a skipped job "reports Success"; "use always() with
   # needs" for required checks that depend on other jobs). So this job always runs and fails by
   # itself when a needed job's result is `failure` or `cancelled` ("Contexts reference", needs
-  # context: the result is success, failure, cancelled or skipped). `skipped` passes, so a macOS job
-  # that `changes` skips for a docs-only pull request does not block.
+  # context: the result is success, failure, cancelled or skipped). `skipped` passes, so a build job
+  # that `changes` skips does not block.
   # The changelog check cannot be a `needs:` here: it lives in changelog.yml, its own workflow,
   # so that a label change re-runs only it. It stays the second required check.
   # `kb-links` is left out on purpose: it runs on schedule only and is never required.

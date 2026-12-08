@@ -22,9 +22,7 @@ example) gets one branch and one PR at the end.
   CI jobs run (the repository rules and their tests, `./gradlew check`, and the Android
   tasks when an Android SDK is set up), stops at the first failure, and prints the command
   that repeats it. `rules`, `jvm` or `android` as its argument runs one part. The macOS
-  checks (iOS, Maven artifacts) run on CI only, and a pull request skips them when it changes
-  only Markdown, `.claude/`, hooks, their tests or other workflows
-  (`scripts/ci/needs-macos-checks.sh` has the list).
+  checks (iOS, Maven artifacts) run on CI only.
 - `CHANGELOG.md` entry under `[Unreleased]` (Keep a Changelog groups), or the
   `no-changelog` label when nothing ships. CI `Change · changelog entry or label` checks
   for one or the other; the label also tells the board the issue is Done at merge.
@@ -55,6 +53,15 @@ title for a one-commit PR, becomes the squash commit. The `TES-n` lets the board
 the PR; outside contributors use the GitHub issue number `#n`.
 CI (`Change · title names the card`) checks the pattern and a length of 100 characters or
 fewer; editing the title runs it again. Dependabot's titles are exempt.
+
+## What runs when
+
+On a pull request, CI runs only the build jobs a changed file can affect
+(`scripts/ci/which-checks.sh` has the rules). Docs, `.claude/`, hooks and other workflows: the
+repository rules only. Android-only code: JVM and Android, no iOS. iOS-only code: iOS only.
+JVM-only code: JVM and Maven artifacts. Shared code, build files, the CI and any other file:
+everything. A skipped job says why in the run summary and passes `Ready to merge`. On `main`,
+weekly and on a manual run everything runs, so a wrong skip still shows on `main` at once.
 
 ## Merge
 
