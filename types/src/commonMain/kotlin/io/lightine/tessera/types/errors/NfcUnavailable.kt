@@ -88,6 +88,8 @@ public data class NfcUnavailable(
         /**
          * The app already has a chip read running, so a second one was not started. Only one read
          * at a time can use the NFC reader: wait for the running read's ending, then start again.
+         * Also the ending of a read whose app started a new attempt while one still ran, when
+         * the app drives the read's steps itself.
          *
          * @since 1.0.0
          */

@@ -28,6 +28,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - **VoiceOver moves to the title of each new iOS scanner screen** (the iOS `TesseraUI`; behaviour change for screen reader users, no API change). When the scanner switches to a screen that has a title, VoiceOver focus now moves to that title and VoiceOver reads it. On the live camera, which has no title, VoiceOver moves to the first element as before. The scanner used to pass the title as text to the screen-change notification, a form that Apple's documentation does not describe; it now uses only documented forms. The visible screens are unchanged.
 
+### Fixed
+
+- **Two chip-read attempts at the same time no longer crash the app on iPhone** (`emrtd-core`; only for apps that drive `ChipReadCoordinator` themselves, the ready-made readers already run one attempt at a time). A `read` call while another attempt still runs now ends the read with `NfcUnavailable` and the reason `READ_IN_PROGRESS`. Before, the two attempts could change the read's progress at once: on iOS that could end the app's process, on other platforms the read could end with an error that blamed the chip's answer.
+
 ## [1.1.0] - 2026-11-27
 
 This release fixes the iPhone framework of 1.0.0 and adds facts and settings. Version 1.0.1 was never published.

@@ -242,6 +242,9 @@ public class ChipReadCoordinator private constructor(
 
     // The tracker is used by the attempt's own context only; other threads read lastProgress.
     private val tracker = ProgressTracker()
+
+    // Whether an attempt runs now: [read] calls must not overlap.
+    private val attemptRunning = AtomicBoolean(false)
     private val lastProgress = AtomicReference(tracker.snapshot())
     private val attemptsStarted = AtomicInt(0)
     private val restartsUsed = AtomicInt(0)
@@ -447,6 +450,10 @@ public class ChipReadCoordinator private constructor(
      * Cancelling the calling coroutine ends the read with [ChipReadEnding.Cancelled.By.APP] when it
      * has not ended yet, then rethrows.
      *
+     * Calls must not overlap: one attempt at a time. A call while another attempt still runs ends
+     * the read with [NfcUnavailable] and [NfcUnavailable.Reason.READ_IN_PROGRESS] (the running
+     * attempt then stops at its next command) and returns [ChipReadAttemptOutcome.ENDED].
+     *
      * @param transport The connected link to the chip.
      * @param readAgainAllowed `false` when the platform cannot start again after this attempt (for
      *   example too little session time left); the read then ends at a lost link.
@@ -489,6 +496,26 @@ public class ChipReadCoordinator private constructor(
         handedOver: () -> Boolean = { false },
     ): ChipReadAttemptOutcome {
         if (isEnded) return ChipReadAttemptOutcome.ENDED
+        // The progress and the attempt's own state belong to one attempt at a time; an overlapping
+        // call would change them under the running attempt (on iOS a crash, not an error).
+        if (!attemptRunning.compareAndSet(false, true)) {
+            end(stoppedBy(NfcUnavailable(NfcUnavailable.Reason.READ_IN_PROGRESS), null))
+            return ChipReadAttemptOutcome.ENDED
+        }
+        try {
+            return runAttempt(transport, readAgainAllowed, systemEnd, useTimeLimit, handedOver)
+        } finally {
+            attemptRunning.store(false)
+        }
+    }
+
+    private suspend fun runAttempt(
+        transport: ApduTransport,
+        readAgainAllowed: Boolean,
+        systemEnd: suspend (stoppedBy: NfcError) -> NfcError?,
+        useTimeLimit: suspend (ChipCommandTimeLimit) -> Unit,
+        handedOver: () -> Boolean,
+    ): ChipReadAttemptOutcome {
         markFirstLink()
         val repeat = repeatAttempt.exchange(false)
         // A new attempt number starts fresh; the repeats after a handover continue from its carry.
