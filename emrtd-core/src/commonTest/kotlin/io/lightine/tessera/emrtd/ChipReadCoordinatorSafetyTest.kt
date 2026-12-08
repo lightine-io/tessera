@@ -15,6 +15,7 @@ import io.lightine.tessera.types.errors.NfcError
 import io.lightine.tessera.types.errors.NfcTagLost
 import io.lightine.tessera.types.errors.NfcUnavailable
 import io.lightine.tessera.types.vocabulary.ChipAccessProtocol
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -132,6 +133,36 @@ class ChipReadCoordinatorSafetyTest {
             assertTrue(linkLostAnswers <= linkLostUpdates, "a LINK_LOST answer with no LinkLost: $outcomes")
             assertEquals(1, observer.endings.size)
             assertIs<ChipReadEnding>(observer.calls.last(), "nothing after the ending")
+        }
+
+    /**
+     * A second attempt while one runs (TES-424): the progress belongs to one attempt, so the
+     * overlapping call ends the read with READ_IN_PROGRESS and never touches the running one.
+     */
+    @Test
+    fun anOverlappingAttemptEndsTheReadAsReadInProgress() =
+        runTest {
+            val observer = RecordingObserver()
+            val c = coordinator(observer, LinkLossPolicy.Resume(1), FakeReadFlowChip.mrzKey())
+            c.ready()
+            val entered = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val held =
+                object : ApduTransport by Failing(NfcTagLost) {
+                    override suspend fun transceive(command: ByteArray): ByteArray {
+                        entered.complete(Unit)
+                        release.await()
+                        throw ApduTransportException(NfcTagLost)
+                    }
+                }
+            val first = async { c.read(held) }
+            entered.await()
+            assertEquals(ChipReadAttemptOutcome.ENDED, c.read(Failing(NfcTagLost)))
+            release.complete(Unit)
+            assertEquals(ChipReadAttemptOutcome.ENDED, first.await())
+            val ending = assertIs<ChipReadEnding.Failed>(observer.endings.single())
+            assertEquals(NfcUnavailable.Reason.READ_IN_PROGRESS, assertIs<NfcUnavailable>(ending.error).reason)
+            assertEquals(0, observer.updates.count { it.state is ChipReadState.LinkLost })
         }
 
     /**
