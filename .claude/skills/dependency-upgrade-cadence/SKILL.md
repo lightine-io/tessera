@@ -43,7 +43,7 @@ Spotless and ktlint, runtime and test dependencies, settings plugins.
    changed hash for an existing version, or a new key for a group already trusted, is a red
    flag (TES-402). Without it the build fails verification.
 6. After the last of those PRs merges, run `Pull request and main` (check.yml) by hand on main:
-   only the weekly and manual runs write the Gradle cache, so until then CI downloads the new
+   only the weekly and manual runs write the Linux jobs' Gradle cache, so until then they download the new
    versions on every run.
 
 ## Also, each time
