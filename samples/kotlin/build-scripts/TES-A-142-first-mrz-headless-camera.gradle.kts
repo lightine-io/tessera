@@ -6,4 +6,10 @@ dependencies {
     implementation(platform("io.lightine.tessera:tessera-bom:1.2.0"))
     implementation("io.lightine.tessera:tessera-mrz-camera")
 }
+
+kotlin {
+    compilerOptions {
+        optIn.add("io.lightine.tessera.types.ExperimentalTesseraCameraApi")
+    }
+}
 // endregion
