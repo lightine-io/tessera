@@ -1,7 +1,7 @@
 // Sample for the page TES-A-178, Read an MRZ with the camera in one call on Android: https://lightine.youtrack.cloud/articles/TES-A-178. Region text matches the page; code outside regions only makes it compile.
 package samples.tesa178
 
-// region TES-A-178 block 2
+// region TES-A-178 block 3
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Bundle
@@ -18,7 +18,7 @@ import io.lightine.tessera.mrz.camera.MrzCameraReadUpdate
 
 private const val TAG = "Tessera"
 
-// region TES-A-178 block 3
+// region TES-A-178 block 2
 val readObserver =
     object : MrzCameraReadObserver {
         // Both calls come on the main thread, in order, and nothing comes before start returns.
