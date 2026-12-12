@@ -102,10 +102,13 @@ public sealed interface MrzScanResult {
          */
         public constructor(error: CameraError, quality: ScanQuality) : this(error, quality, endsSession = false)
 
+        /** Returns [error], for destructuring. */
         public operator fun component1(): CameraError = error
 
+        /** Returns [quality], for destructuring. */
         public operator fun component2(): ScanQuality = quality
 
+        /** Returns [endsSession], for destructuring. */
         public operator fun component3(): Boolean = endsSession
 
         /** Copies this error while preserving whether it ended the session. */
