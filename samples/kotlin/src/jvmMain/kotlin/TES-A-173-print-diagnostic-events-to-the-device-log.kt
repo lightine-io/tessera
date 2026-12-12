@@ -32,7 +32,7 @@ fun main() {
 }
 
 fun withOwnTag() {
-    // region TES-A-173 block 6
+    // region TES-A-173 block 5
     TelemetrySinkRegistry.register(LoggingTelemetrySink(tag = "MyScanner"))
     // endregion
 }
