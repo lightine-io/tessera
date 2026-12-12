@@ -11,6 +11,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-12
+
+### Fixed
+
+- **The Swift package installs again** (the iOS `Tessera`, `TesseraUI` and `TesseraLogging` products). In 1.2.0 the checksum that the Swift package pins for the framework did not match the framework file on the release, so Swift Package Manager refused to install it. 1.2.1 pins the right checksum. The code is the same as in 1.2.0, on every platform; the Maven artifacts of 1.2.0 were not affected.
+
 ## [1.2.0] - 2026-12-12
 
 ### Added
@@ -773,7 +779,8 @@ These are documented commitments that are explicitly *not* in this `[Unreleased]
 - iOS targets, Android targets (waiting on Xcode install / 0.2.0 platform I/O work)
 - Platform I/O modules (`mrz-camera-*`, `emrtd-nfc-*`, `mrz-camera-ui-*`)
 
-[Unreleased]: https://github.com/lightine-io/tessera/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/lightine-io/tessera/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/lightine-io/tessera/releases/tag/v1.2.1
 [1.2.0]: https://github.com/lightine-io/tessera/releases/tag/v1.2.0
 [1.1.0]: https://github.com/lightine-io/tessera/releases/tag/v1.1.0
 [1.0.0]: https://github.com/lightine-io/tessera/releases/tag/v1.0.0

@@ -3,7 +3,7 @@
 
 // region TES-A-132 block 1
 dependencies {
-    implementation(platform("io.lightine.tessera:tessera-bom:1.2.0"))
+    implementation(platform("io.lightine.tessera:tessera-bom:1.2.1"))
     implementation("io.lightine.tessera:tessera-mrz-core")
 }
 // endregion
