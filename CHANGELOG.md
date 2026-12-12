@@ -11,6 +11,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-12
+
 ### Added
 
 - **One call gets the document out of a parse result** (`mrz-core`). `ParseResult.documentOrNull()` returns the document of a `Success` or a `PartialSuccess`, and `null` for a `Failure`. It returns what the parse holds and decides nothing: a document does not mean the data is valid or genuine, and for a `PartialSuccess` the findings are in `metadata.validationFailures`. It replaces the `when` over the three cases that apps wrote by hand. In Swift it is the method `documentOrNull()` on `ParseResult`, which returns an optional `MrzDocument`.
@@ -771,7 +773,8 @@ These are documented commitments that are explicitly *not* in this `[Unreleased]
 - iOS targets, Android targets (waiting on Xcode install / 0.2.0 platform I/O work)
 - Platform I/O modules (`mrz-camera-*`, `emrtd-nfc-*`, `mrz-camera-ui-*`)
 
-[Unreleased]: https://github.com/lightine-io/tessera/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/lightine-io/tessera/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/lightine-io/tessera/releases/tag/v1.2.0
 [1.1.0]: https://github.com/lightine-io/tessera/releases/tag/v1.1.0
 [1.0.0]: https://github.com/lightine-io/tessera/releases/tag/v1.0.0
 [0.7.0]: https://github.com/lightine-io/tessera/releases/tag/v0.7.0
