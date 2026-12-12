@@ -2,6 +2,7 @@ plugins {
     id("tessera.android-library")
     id("tessera.public-api")
     id("tessera.kmp-publishing")
+    id("tessera.robolectric")
 }
 
 mavenPublishing {
@@ -23,6 +24,9 @@ kotlin {
     // manifest package.
     android {
         namespace = "io.lightine.tessera.logging"
+        // Enables the androidHostTest source set: the Logcat writer is tested on the JVM under
+        // Robolectric, whose ShadowLog records each Log call (TES-430).
+        withHostTest {}
     }
 
     // No iOS (Kotlin/Native) targets, by decision: on iOS the logging helper is a separate Swift product in
@@ -39,6 +43,11 @@ kotlin {
             dependencies {
                 implementation(kotlin("test"))
             }
+        }
+        // Referenced by name: the typed accessor is not generated on the run that first enables withHostTest.
+        getByName("androidHostTest").dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.robolectric)
         }
     }
 }
