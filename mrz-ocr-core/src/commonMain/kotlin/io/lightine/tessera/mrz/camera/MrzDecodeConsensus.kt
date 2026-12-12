@@ -132,10 +132,13 @@ public sealed interface ConsensusVerdict {
          */
         public constructor(decoded: MrzScanResult.Decoded) : this(decoded, agreement = 1, distinctReadings = 1)
 
+        /** Returns [decoded], for destructuring. */
         public operator fun component1(): MrzScanResult.Decoded = decoded
 
+        /** Returns [agreement], for destructuring. */
         public operator fun component2(): Int = agreement
 
+        /** Returns [distinctReadings], for destructuring. */
         public operator fun component3(): Int = distinctReadings
 
         /** Copies this result while preserving its agreement facts. */
