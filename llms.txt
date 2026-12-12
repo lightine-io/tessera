@@ -2,7 +2,7 @@
 
 > Tessera is a free, open-source SDK that reads, validates, and generates the data in the MRZ (machine-readable zone) of passports, ID cards, and visas, following ICAO Doc 9303. It is written in Kotlin Multiplatform and runs on Android, iOS (Swift), and the JVM, under Apache License 2.0. It reports what it read and what it checked, and the calling app decides what to do with that.
 
-Current release: 1.1.0. Maven group `io.lightine.tessera`; Swift package `https://github.com/lightine-io/tessera-swift`.
+Current release: 1.2.0. Maven group `io.lightine.tessera`; Swift package `https://github.com/lightine-io/tessera-swift`.
 
 Two rules for AI tools:
 
@@ -28,7 +28,7 @@ Platforms are separate pages. A Kotlin page covers JVM and Android. A Swift page
 Read each list in order. Where no tutorial is named, none exists.
 
 - Show the ready-made scanner screen. Android: [Read your first MRZ on Android with the ready-made screen](https://lightine.youtrack.cloud/articles/TES-A-76), [Show the scanner screen on Android](https://lightine.youtrack.cloud/articles/TES-A-74), [Theme the Android scanner screen](https://lightine.youtrack.cloud/articles/TES-A-100). iOS: [Read your first MRZ on iOS with the ready-made screen](https://lightine.youtrack.cloud/articles/TES-A-77), [Show the scanner screen on iOS](https://lightine.youtrack.cloud/articles/TES-A-121), [Theme the iOS scanner screen](https://lightine.youtrack.cloud/articles/TES-A-123).
-- Scan with the camera behind your own UI. Android: [Read your first MRZ on Android with the headless camera](https://lightine.youtrack.cloud/articles/TES-A-142), [Read an MRZ from the live camera on Android](https://lightine.youtrack.cloud/articles/TES-A-14), [Show a live camera preview on Android](https://lightine.youtrack.cloud/articles/TES-A-98). iOS: [Read your first MRZ on iOS with the headless camera](https://lightine.youtrack.cloud/articles/TES-A-143), [Read an MRZ from the live camera on iOS](https://lightine.youtrack.cloud/articles/TES-A-18), [Show a live camera preview on iOS](https://lightine.youtrack.cloud/articles/TES-A-120).
+- Scan with the camera behind your own UI. Android: [Read your first MRZ on Android with the headless camera](https://lightine.youtrack.cloud/articles/TES-A-142), [Read an MRZ with the camera in one call on Android](https://lightine.youtrack.cloud/articles/TES-A-178), [Read an MRZ from the live camera on Android](https://lightine.youtrack.cloud/articles/TES-A-14), [Show a live camera preview on Android](https://lightine.youtrack.cloud/articles/TES-A-98). iOS: [Read your first MRZ on iOS with the headless camera](https://lightine.youtrack.cloud/articles/TES-A-143), [Read an MRZ with the camera in one call on iPhone](https://lightine.youtrack.cloud/articles/TES-A-179), [Read an MRZ from the live camera on iOS](https://lightine.youtrack.cloud/articles/TES-A-18), [Show a live camera preview on iOS](https://lightine.youtrack.cloud/articles/TES-A-120).
 - Parse an MRZ string. JVM and Kotlin: [Read your first MRZ on the JVM](https://lightine.youtrack.cloud/articles/TES-A-10), [Parse an MRZ in Kotlin](https://lightine.youtrack.cloud/articles/TES-A-25), [Read fields and dates from a parsed MRZ in Kotlin](https://lightine.youtrack.cloud/articles/TES-A-33). iOS: [Install Tessera on iOS](https://lightine.youtrack.cloud/articles/TES-A-110), [Parse an MRZ string on iOS](https://lightine.youtrack.cloud/articles/TES-A-113), [Read fields and dates from a parsed MRZ on iOS](https://lightine.youtrack.cloud/articles/TES-A-115).
 - Read an MRZ from a saved photo. Android: [Read an MRZ from a saved image on Android](https://lightine.youtrack.cloud/articles/TES-A-64), [Read capture metadata from a saved image on Android](https://lightine.youtrack.cloud/articles/TES-A-95). iOS: [Read an MRZ from a saved image on iOS](https://lightine.youtrack.cloud/articles/TES-A-116), [Read capture metadata from a saved image on iOS](https://lightine.youtrack.cloud/articles/TES-A-114).
 - Generate test MRZ data. Kotlin: [Read your first MRZ on the JVM](https://lightine.youtrack.cloud/articles/TES-A-10), [Generate an MRZ in Kotlin](https://lightine.youtrack.cloud/articles/TES-A-26), [Validate an MRZ in Kotlin](https://lightine.youtrack.cloud/articles/TES-A-32).
@@ -46,6 +46,7 @@ Read each list in order. Where no tutorial is named, none exists.
 | Generate an MRZ | ✓ | ✓ | ◐ |
 | Transliterate names | ✓ | ✓ | ✓ |
 | Live camera, no UI | n/a | ✓ | ◐ |
+| Camera read in one call, experimental | n/a | ✓ | ✓ |
 | Torch control, no UI | n/a | ✓ | ✗ |
 | Focus on the MRZ guide | n/a | ✗ | ✓ |
 | Analyze your own frames | ✓ | ✓ | ◐ |
@@ -89,6 +90,7 @@ Read each list in order. Where no tutorial is named, none exists.
 - [Read an MRZ from a saved image on the JVM](https://lightine.youtrack.cloud/articles/TES-A-134)
 - [Read a passport chip on desktop Java](https://lightine.youtrack.cloud/articles/TES-A-167)
 - [Receive diagnostic events in Kotlin](https://lightine.youtrack.cloud/articles/TES-A-29)
+- [Print diagnostic events to the device log in Kotlin](https://lightine.youtrack.cloud/articles/TES-A-173)
 - [Send Tessera diagnostic events to your own crash reporter in Kotlin](https://lightine.youtrack.cloud/articles/TES-A-159)
 - [Transliterate names to the MRZ alphabet in Kotlin](https://lightine.youtrack.cloud/articles/TES-A-24)
 - [Validate an MRZ in Kotlin](https://lightine.youtrack.cloud/articles/TES-A-32)
@@ -104,6 +106,7 @@ Read each list in order. Where no tutorial is named, none exists.
 - [Read capture metadata from a saved image on Android](https://lightine.youtrack.cloud/articles/TES-A-95)
 - [Read an MRZ from the live camera on Android](https://lightine.youtrack.cloud/articles/TES-A-14)
 - [Read an MRZ from a saved image on Android](https://lightine.youtrack.cloud/articles/TES-A-64)
+- [Read an MRZ with the camera in one call on Android](https://lightine.youtrack.cloud/articles/TES-A-178)
 - [Restrict OCR to the MRZ band on Android](https://lightine.youtrack.cloud/articles/TES-A-96)
 - [Choose review or instant return on the Android scanner screen](https://lightine.youtrack.cloud/articles/TES-A-97)
 - [Show a live camera preview on Android](https://lightine.youtrack.cloud/articles/TES-A-98)
@@ -115,6 +118,7 @@ Read each list in order. Where no tutorial is named, none exists.
 
 ### iOS (Swift)
 - [Accept a read after N matching frames on iOS](https://lightine.youtrack.cloud/articles/TES-A-104)
+- [Analyze your own camera frames on iOS](https://lightine.youtrack.cloud/articles/TES-A-181)
 - [Branch on a parse result on iOS](https://lightine.youtrack.cloud/articles/TES-A-105)
 - [Choose the reading methods of the scanner screen on iOS](https://lightine.youtrack.cloud/articles/TES-A-106)
 - [Aim autofocus at the MRZ guide on iOS](https://lightine.youtrack.cloud/articles/TES-A-107)
@@ -127,11 +131,13 @@ Read each list in order. Where no tutorial is named, none exists.
 - [Override the text of the iOS scanner screen](https://lightine.youtrack.cloud/articles/TES-A-112)
 - [Protect the iOS scanner screen from screen capture](https://lightine.youtrack.cloud/articles/TES-A-151)
 - [Parse an MRZ string on iOS](https://lightine.youtrack.cloud/articles/TES-A-113)
+- [Print diagnostic events to the device log on iOS](https://lightine.youtrack.cloud/articles/TES-A-174)
 - [Read a passport chip on iPhone](https://lightine.youtrack.cloud/articles/TES-A-168)
 - [Read capture metadata from a saved image on iOS](https://lightine.youtrack.cloud/articles/TES-A-114)
 - [Read fields and dates from a parsed MRZ on iOS](https://lightine.youtrack.cloud/articles/TES-A-115)
 - [Read an MRZ from the live camera on iOS](https://lightine.youtrack.cloud/articles/TES-A-18)
 - [Read an MRZ from a saved image on iOS](https://lightine.youtrack.cloud/articles/TES-A-116)
+- [Read an MRZ with the camera in one call on iPhone](https://lightine.youtrack.cloud/articles/TES-A-179)
 - [Receive diagnostic events on iOS](https://lightine.youtrack.cloud/articles/TES-A-117)
 - [Send Tessera diagnostic events to your own crash reporter on iOS](https://lightine.youtrack.cloud/articles/TES-A-160)
 - [Restrict OCR to the MRZ band on iOS](https://lightine.youtrack.cloud/articles/TES-A-118)
