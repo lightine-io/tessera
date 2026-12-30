@@ -44,7 +44,7 @@ cat > "$tmp/gh" <<EOF
 #!/usr/bin/env bash
 case "\$2" in
   */jobs*) cat "$tmp/jobs" ;;
-  */check-runs/*/annotations) id="\${2#*check-runs/}"; cat "$tmp/ann-\${id%%/*}" 2>/dev/null || true ;;
+  */check-runs/*/annotations) id="\${2#*check-runs/}"; exec cat "$tmp/ann-\${id%%/*}" ;;
 esac
 EOF
 chmod +x "$tmp/gh"
@@ -69,6 +69,11 @@ capacity_says 1 "a real failure next to the shortage"
 printf '14\tcancelled\tiOS\n' > "$tmp/jobs"
 printf 'The operation was canceled.\n' > "$tmp/ann-14"
 capacity_says 1 "cancelled for another reason"
+
+# Longer than the pipe buffer (64 KB): an early match must still decide the result.
+printf '16\tcancelled\tiOS\n' > "$tmp/jobs"
+{ printf '%s\n' "$short_note"; head -c 200000 /dev/zero | tr '\0' 'x'; } > "$tmp/ann-16"
+capacity_says 0 "no runner, with long notes after it"
 
 printf '15\ttimed_out\tiOS\n' > "$tmp/jobs"
 capacity_says 1 "a timeout"

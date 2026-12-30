@@ -43,7 +43,9 @@ elif re.fullmatch(r"mcp__.+__(create_issue|create_draft_issue|update_issue|add_i
     print(json.dumps(inp, ensure_ascii=False))
 ' 2>/dev/null || true)
 [ -n "$parsed" ] || exit 0
-kind=$(printf '%s\n' "$parsed" | head -1)
+# No `printf | head` or `printf | grep -q` here: they stop reading early, long text then kills the
+# printf (SIGPIPE), and pipefail turns that into a failure that lets the text through.
+kind=$(head -1 <<< "$parsed")
 text=$(printf '%s\n' "$parsed" | tail -n +2)
 
 if [ "$kind" = "bash" ]; then
@@ -69,7 +71,7 @@ fi
 while IFS= read -r term || [ -n "$term" ]; do
   [ -z "${term//[[:space:]]/}" ] && continue
   case "$term" in \#*) continue ;; esac
-  if printf '%s' "$text" | grep -qiF -- "$term"; then
+  if grep -qiF -- "$term" <<< "$text"; then
     echo "BLOCKED: outward text matches a private term (list: .claude/private-content-terms.local; the term is not echoed). Remove the private context and retry." >&2
     exit 2
   fi

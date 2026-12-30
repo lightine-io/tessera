@@ -31,7 +31,8 @@ while IFS=$'\t' read -r id conclusion name; do
     echo "$name ended $conclusion: a real result, not a runner shortage." >&2
     exit 1
   fi
-  if ! "$gh_cmd" api "repos/$REPO/check-runs/$id/annotations" --jq '.[].message' | grep -q "$note"; then
+  # Read all the notes first: with pipefail, `gh | grep -q` can fail although the note is there.
+  if ! notes=$("$gh_cmd" api "repos/$REPO/check-runs/$id/annotations" --jq '.[].message') || ! grep -q "$note" <<< "$notes"; then
     echo "$name was cancelled for another reason." >&2
     exit 1
   fi

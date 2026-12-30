@@ -30,6 +30,34 @@ expect 0 "clean connector-named YouTrack write passes" '{"tool_name":"mcp__fbfda
 expect 0 "read tool is not scanned" '{"tool_name":"mcp__youtrack__get_issue","tool_input":{"issueId":"ExampleCorp"}}'
 expect 0 "malformed payload fails open" 'not json'
 
+# Long text: a check that stops reading early must not turn a match into a pass. Text longer than
+# the pipe buffer (64 KB) once did: the writer was killed, and pipefail hid the match.
+expect_long() { # expect_long <code> <label> <tool: bash|youtrack> <bytes> <first line>
+  local got=0 i
+  python3 -I - "$3" "$4" "$5" > "$tmp/long.json" <<'PY'
+import json, sys
+tool, size, first = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+text = first + "\n" + ("plain filler text\n" * (size // 18 + 1))[:size]
+if tool == "bash":
+    print(json.dumps({"tool_name": "Bash", "tool_input": {"command": 'gh pr create --body "' + text + '"'}}))
+else:
+    print(json.dumps({"tool_name": "mcp__youtrack__update_article", "tool_input": {"content": text}}))
+PY
+  for i in 1 2 3 4 5; do
+    got=0
+    CLAUDE_PROJECT_DIR="$tmp" bash "$hook" < "$tmp/long.json" >/dev/null 2>&1 || got=$?
+    if [ "$got" != "$1" ]; then echo "  FAIL [$2, $3, $4 bytes, run $i] want exit $1, got $got"; fail=1; return 0; fi
+  done
+}
+for size in 1000 60000 200000 1000000; do
+  for tool in bash youtrack; do
+    expect_long 2 "long text with a term on its first line" "$tool" "$size" "for ExampleCorp"
+    expect_long 0 "clean long text passes" "$tool" "$size" "looks good"
+  done
+done
+{ printf 'body names ExampleCorp\n'; head -c 1000000 /dev/zero | tr '\0' 'x'; } > "$tmp/long-body.md"
+expect 2 "long gh body file with a term" "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"gh pr create --body-file $tmp/long-body.md\"}}"
+
 rm "$tmp/.claude/private-content-terms.local"
 expect 0 "no terms file: nothing to scan" '{"tool_name":"Bash","tool_input":{"command":"gh pr create --body \"examplecorp\""}}'
 
