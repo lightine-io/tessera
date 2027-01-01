@@ -27,6 +27,21 @@ expect 2 "YouTrack article write with a term" '{"tool_name":"mcp__youtrack__upda
 expect 0 "clean YouTrack write passes" '{"tool_name":"mcp__youtrack__create_issue","tool_input":{"summary":"Fix parser"}}'
 expect 2 "connector-named YouTrack comment with a term" '{"tool_name":"mcp__fbfda312-140e-4aab-ba54-42fb756f4624__add_issue_comment","tool_input":{"issueId":"TES-1","text":"for ExampleCorp"}}'
 expect 0 "clean connector-named YouTrack write passes" '{"tool_name":"mcp__fbfda312-140e-4aab-ba54-42fb756f4624__update_issue","tool_input":{"issueId":"TES-1","summary":"Fix parser"}}'
+expect 2 "draft update with a term" '{"tool_name":"mcp__youtrack__update_draft_issue","tool_input":{"draftId":"3-1","description":"for ExampleCorp"}}'
+expect 0 "clean draft update passes" '{"tool_name":"mcp__youtrack__update_draft_issue","tool_input":{"draftId":"3-1","description":"Fix parser"}}'
+expect 0 "publishing a draft passes" '{"tool_name":"mcp__youtrack__publish_draft_issue","tool_input":{"draftId":"3-1"}}'
+expect 2 "work item update with a term" '{"tool_name":"mcp__youtrack__update_work_item","tool_input":{"issueId":"TES-1","workItemId":"1","description":"for ExampleCorp"}}'
+expect 0 "clean work item update passes" '{"tool_name":"mcp__youtrack__update_work_item","tool_input":{"issueId":"TES-1","workItemId":"1","description":"review"}}'
+attachment() { # attachment <file name> <text>: the payload, with the text in base64
+  printf '{"tool_name":"mcp__youtrack__add_attachment","tool_input":{"target":"TES-1","filename":"%s","content":"%s"}}' \
+    "$1" "$(printf '%s' "$2" | base64 | tr -d '\n')"
+}
+expect 2 "attachment text with a term" "$(attachment notes.txt 'for ExampleCorp')"
+expect 2 "attachment name with a term" "$(attachment examplecorp.txt 'looks good')"
+expect 0 "clean attachment passes" "$(attachment notes.txt 'looks good')"
+expect 0 "clean binary attachment passes" '{"tool_name":"mcp__youtrack__add_attachment","tool_input":{"target":"TES-1","filename":"a.png","content":"iVBORw0KGgoAAAD/"}}'
+expect 2 "attachment with broken content is still checked by name" '{"tool_name":"mcp__youtrack__add_attachment","tool_input":{"target":"TES-1","filename":"examplecorp.txt","content":"a"}}'
+expect 2 "attachment with no content is still checked by name" '{"tool_name":"mcp__youtrack__add_attachment","tool_input":{"target":"TES-1","filename":"examplecorp.pdf"}}'
 expect 0 "read tool is not scanned" '{"tool_name":"mcp__youtrack__get_issue","tool_input":{"issueId":"ExampleCorp"}}'
 expect 0 "malformed payload fails open" 'not json'
 

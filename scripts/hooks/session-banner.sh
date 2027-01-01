@@ -37,7 +37,7 @@ fi
 if [ "$(uname -s)" = "Darwin" ] && ! ssh-add -l >/dev/null 2>&1; then
   ssh-add --apple-load-keychain >/dev/null 2>&1 || true
   if ! ssh-add -l >/dev/null 2>&1; then
-    echo "WARNING: ssh-agent is empty; the first signed commit will hang. Ask Padre to run: ssh-add --apple-load-keychain"
+    echo "WARNING: ssh-agent is empty; the first signed commit will hang. Ask the owner to run: ssh-add --apple-load-keychain"
     echo ""
   fi
 fi
