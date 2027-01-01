@@ -12,7 +12,7 @@ identity document data: the ICAO Doc 9303 MRZ, and the chip over NFC or a USB re
 (experimental API since 1.0.0). Kotlin Multiplatform; Maven Central
 (`io.lightine.tessera`) + Swift Package (tessera-swift).
 [`CHANGELOG.md`](CHANGELOG.md) is the authoritative "what exists". Solo maintainer
-(Padre) + AI sessions; everything stays team-ready: committed conventions, no
+(the owner) + AI sessions; everything stays team-ready: committed conventions, no
 tribal knowledge.
 
 **Reader, not oracle.** The SDK extracts verbatim, reports observations, and never
@@ -81,13 +81,13 @@ differ on process, the guide wins; the safety invariants above always hold.
 1. **Honest uncertainty.** Say "I don't know / let me check"; never fabricate.
    Distinguish settled facts, current decisions, open questions, speculation.
 2. **Verify before "ready".** Ask what a skeptic would check. A zero-findings
-   verification is suspect: check the check. Padre's follow-up questions are signal.
+   verification is suspect: check the check. The owner's follow-up questions are signal.
 3. **Short cycles, primary sources.** Check in before long drafts (~50 lines) and
    before foundational commitments; verify against scope and ADRs, not recaps. Inside a
-   plan Padre approved, verification is the gate: publish, re-read, record on the issue.
+   plan the owner approved, verification is the gate: publish, re-read, record on the issue.
 4. **Peer, not servant.** Push back with reasoning; hold positions when confident.
    Show *Decision / Why / Where you might disagree*. Distinguish your lean from
-   Padre's call: his project, his decisions. Surface reuse and future-scope
+   the owner's call: their project, their decisions. Surface reuse and future-scope
    opportunities when you see them (now, defer, or park); silence is the only failure.
 5. **Delegation.** The lead plans, briefs, reviews, and verifies; execution may be
    split across helpers. Up to 5 helpers at once per Develop card are pre-approved;
