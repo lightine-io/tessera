@@ -8,8 +8,9 @@ never something to work around. Hard cap: 200 lines (the required CI check
 ## What Tessera is
 
 A vendor-neutral, free and open-source SDK for reading, validating, and generating
-identity document data: ICAO Doc 9303 MRZ today, NFC planned. Kotlin Multiplatform;
-Maven Central (`io.lightine.tessera`) + Swift Package (tessera-swift).
+identity document data: the ICAO Doc 9303 MRZ, and the chip over NFC or a USB reader
+(experimental API since 1.0.0). Kotlin Multiplatform; Maven Central
+(`io.lightine.tessera`) + Swift Package (tessera-swift).
 [`CHANGELOG.md`](CHANGELOG.md) is the authoritative "what exists". Solo maintainer
 (Padre) + AI sessions; everything stays team-ready: committed conventions, no
 tribal knowledge.
@@ -34,7 +35,8 @@ Full principles: [KB TES-A-5](https://lightine.youtrack.cloud/articles/TES-A-5).
   generator) or published ICAO test vectors only. Real documents may be read on a
   device during QA; no value from them is written down anywhere. CI
   (`Change · repository rules hold`) blocks MRZ-looking literals in main sources and
-  Markdown; test fixtures and chip data have no mechanical check.
+  Markdown, and binary chip files in the chip modules' test resources. Other test
+  fixtures, chip data typed as hex text included, have no mechanical check.
 - The SDK's own main sources make no network calls and never log (the opt-in `logging/`
   module may log); telemetry goes only through the SDK's sink. Checked on every PR by
   `Change · repository rules hold` (`scripts/check-no-network-or-logging.py`);
@@ -61,12 +63,14 @@ differ on process, the guide wins; the safety invariants above always hold.
    from Options. Without YouTrack, work hangs on a GitHub issue.
 3. **Capture, don't chase.** A finding becomes one line in New, or a blocker per the
    guide ("During work"); cards follow [`.claude/issue-style.md`](.claude/issue-style.md).
-4. **Done = merged.** Branch off `origin/main` (`feature/`, `fix/`, `docs/`, `chore/`;
-   CI checks the name). Tests and docs ship with the feature: the PR template's
-   checklist, placed per [`.claude/rules/documentation.md`](.claude/rules/documentation.md).
-   CHANGELOG entry under `[Unreleased]` or the `no-changelog` label. Required checks
-   green, merge per [`.claude/git-workflow.md`](.claude/git-workflow.md), verify MERGED
-   with a real unpiped exit code, delete the branch.
+4. **Finish = merged, not "PR open".** The card then goes to Test, Staging or Done
+   per the guide ("The board"); only work that ships nothing is Done at merge. Branch off
+   `origin/main` (`feature/`, `fix/`, `docs/`, `chore/`; CI checks the name). Tests and
+   docs ship with the feature: the PR template's checklist, placed per
+   [`.claude/rules/documentation.md`](.claude/rules/documentation.md). CHANGELOG entry
+   under `[Unreleased]` or the `no-changelog` label. Required checks green, merge per
+   [`.claude/git-workflow.md`](.claude/git-workflow.md), verify MERGED with a real unpiped
+   exit code, delete the branch.
 5. **Hand off = pointer** (10 content lines or fewer; template:
    [`.claude/session-handoff-template.md`](.claude/session-handoff-template.md)).
    Durable knowledge is already in its home (the issue, the ADR, the CHANGELOG, the
