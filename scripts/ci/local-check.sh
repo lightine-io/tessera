@@ -51,10 +51,11 @@ for arg in "$@"; do
 done
 
 # Does the branch change what a clean build would notice? Build files, or an opt-in line.
+# grep -q reads from `< <(...)`, not a pipe: with pipefail its early exit fails git on a long diff.
 needs_clean() {
   git rev-parse --verify -q origin/main > /dev/null || return 1
-  git diff --name-only origin/main 2> /dev/null | grep -Eq '(\.gradle\.kts$|^gradle/|^build-logic/)' && return 0
-  git diff -U0 origin/main -- '*.kt' 2> /dev/null | grep -E '^[+-][^+-]' | grep -Eq 'OptIn|optIn\('
+  grep -Eq '(\.gradle\.kts$|^gradle/|^build-logic/)' < <(git diff --name-only origin/main 2> /dev/null) && return 0
+  grep -Eq 'OptIn|optIn\(' < <(git diff -U0 origin/main -- '*.kt' 2> /dev/null | grep -E '^[+-][^+-]')
 }
 
 gradle_flags=""

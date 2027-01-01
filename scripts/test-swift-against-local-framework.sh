@@ -18,7 +18,8 @@ SIMULATOR="${2:-iPhone 17}"
 [ -f "${SWIFT_DIR}/Package.swift" ] || { echo "error: no Package.swift in ${SWIFT_DIR}" >&2; exit 2; }
 SWIFT_DIR="$(cd "${SWIFT_DIR}" && pwd)"
 
-if ! xcrun simctl list devices available | grep -qF "    ${SIMULATOR} ("; then
+# Not `simctl | grep -q`: with pipefail an early grep exit can fail simctl and hide the simulator.
+if ! grep -qF "    ${SIMULATOR} (" < <(xcrun simctl list devices available); then
     echo "error: no available simulator named '${SIMULATOR}'. Available iPhones:" >&2
     xcrun simctl list devices available | grep iPhone >&2 || true   # raw-ok
     exit 2

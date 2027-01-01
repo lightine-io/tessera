@@ -26,4 +26,12 @@ expect 0 "android layout"       "android layout --device X"
 expect 0 "ordinary command"     "./gradlew check"
 expect 0 "empty payload"        ""
 
+# Longer than the pipe buffer (64 KB): an early match must still decide the result.
+long="$(head -c 1000000 /dev/zero | tr '\0' 'x')"
+expect 2 "capture, then long text"   "$SC -x /tmp/a.png
+$long"
+expect 0 "help, then long text"      "$SC --help
+$long"
+expect 0 "long ordinary command"     "echo $long"
+
 if [ "$fail" -eq 0 ]; then echo "ALL PASS"; else echo "FAILURES ABOVE"; exit 1; fi
