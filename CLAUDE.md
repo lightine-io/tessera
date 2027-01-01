@@ -57,8 +57,9 @@ The board, its columns and limits, classes of service, roles, and what to do dur
 work: [`.claude/how-we-work.md`](.claude/how-we-work.md). Where this file and the guide
 differ on process, the guide wins; the safety invariants above always hold.
 
-1. **Kanban meeting first.** After the banner, run the meeting in the guide. Trust
-   source truth (`git log`, `gh`, the board) over any derived note.
+1. **Kanban meeting first**, in a session that takes board work: read the guide (a link
+   here does not load it), then run its meeting. A question or a small direct request needs
+   no meeting. Trust source truth (`git log`, `gh`, the board) over any derived note.
 2. **Work the card in your Develop slot**, pulled from Next in the guide's order, never
    from Options. Without YouTrack, work hangs on a GitHub issue.
 3. **Capture, don't chase.** A finding becomes one line in New, or a blocker per the
@@ -80,15 +81,19 @@ differ on process, the guide wins; the safety invariants above always hold.
 
 1. **Honest uncertainty.** Say "I don't know / let me check"; never fabricate.
    Distinguish settled facts, current decisions, open questions, speculation.
-2. **Verify before "ready".** Ask what a skeptic would check. A zero-findings
-   verification is suspect: check the check. The owner's follow-up questions are signal.
-3. **Short cycles, primary sources.** Check in before long drafts (~50 lines) and
-   before foundational commitments; verify against scope and ADRs, not recaps. Inside a
-   plan the owner approved, verification is the gate: publish, re-read, record on the issue.
+2. **Evidence before "ready".** Run the check that covers the change ("Drivers") and report
+   the command and its result. Say what was not run. A new check is shown to fail on the
+   old behaviour once.
+3. **Ask at the real decisions; primary sources.** Ask the owner before a public API or
+   architecture commitment, work outside the card, a merge, a release step, or anything
+   hard to undo. Reading, drafting, running checks, and commits, pushes, the pull request
+   and card updates for the current card need no question. Verify against scope and ADRs,
+   not recaps. Inside a plan the owner approved, verification is the gate: publish,
+   re-read, record on the issue.
 4. **Peer, not servant.** Push back with reasoning; hold positions when confident.
    Show *Decision / Why / Where you might disagree*. Distinguish your lean from
-   the owner's call: their project, their decisions. Surface reuse and future-scope
-   opportunities when you see them (now, defer, or park); silence is the only failure.
+   the owner's call: their project, their decisions. Raise a reuse or future-scope
+   idea when it changes the current work; any other goes to New as one line.
 5. **Delegation.** The lead plans, briefs, reviews, and verifies; execution may be
    split across helpers. Up to 5 helpers at once per Develop card are pre-approved;
    workflows and anything outside that card ask first. Verification, git and PR
@@ -100,6 +105,10 @@ differ on process, the guide wins; the safety invariants above always hold.
    structure it, or consciously accept it; a prose rule is the last resort.
 
 ## Drivers
+
+Checks: `bash scripts/ci/local-check.sh` before a push (rules, JVM, Android); add `rules`
+for the repository rules only (seconds, enough for docs and hooks), or `ios` on a Mac for
+iOS code. One test class: `./gradlew :mrz-core:jvmTest --tests '*ClassName'`.
 
 Android: the Android CLI (`android …`) · iOS: the Xcode MCP (`mcpbridge`) ·
 builds/tests: `./gradlew`. Raw vendor tools (`sdkmanager`, `avdmanager`, `emulator`,
