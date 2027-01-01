@@ -40,6 +40,8 @@ Type, service (SDK, vulnerability response, questions and bug reports, contribut
 
 ## Start of every session (Kanban meeting)
 
+For a session that takes board work. A question or a small direct request needs no meeting.
+
 1. Read the board from right to left: Staging, Test, Review, Develop, Next.
 2. For each item, ask: what keeps it from moving? Clear that first. Raise any item that has been more than 14 days in Next, Develop, Review or Test.
 3. Read open GitHub issues, outside pull requests and Dependabot alerts. Each new one becomes a card in New with a link back (security reports: see Vulnerabilities). Reply on GitHub within 7 days; close the GitHub issue when its card is Done or Rejected.
