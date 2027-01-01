@@ -5,7 +5,7 @@
 #
 #   scripts/test-swift-against-local-framework.sh [TESSERA_SWIFT_DIR] [SIMULATOR_NAME]
 #
-# Defaults: ../tessera-swift and "iPhone 17". Exit 0 only when the tests pass.
+# Defaults: ../tessera-swift and the first available iPhone on the newest iOS. Exit 0 only when the tests pass.
 # Slow (a full XCFramework build plus a simulator test run); touches only
 # <tessera-swift>/.local-xcframework, and restores whatever was there on exit.
 
@@ -13,10 +13,23 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SWIFT_DIR="${1:-${ROOT}/../tessera-swift}"
-SIMULATOR="${2:-iPhone 17}"
+SIMULATOR="${2:-}"
 
 [ -f "${SWIFT_DIR}/Package.swift" ] || { echo "error: no Package.swift in ${SWIFT_DIR}" >&2; exit 2; }
 SWIFT_DIR="$(cd "${SWIFT_DIR}" && pwd)"
+
+# No fixed default name: Xcode replaces its simulators with each new iPhone. simctl lists the
+# newest iOS last, so the last iOS section that has an iPhone wins.
+if [ -z "${SIMULATOR}" ]; then
+    SIMULATOR="$(xcrun simctl list devices available | awk '
+        /^-- / { in_ios = /^-- iOS /; found = 0 }
+        in_ios && !found && /^    iPhone / {
+            sub(/^ +/, ""); sub(/ \([0-9A-F-]+\) \([^()]*\) *$/, ""); name = $0; found = 1
+        }
+        END { print name }')"   # raw-ok
+    [ -n "${SIMULATOR}" ] || { echo "error: no available iPhone simulator; add one in Xcode" >&2; exit 2; }
+    echo "==> Using simulator: ${SIMULATOR}"
+fi
 
 # Not `simctl | grep -q`: with pipefail an early grep exit can fail simctl and hide the simulator.
 if ! grep -qF "    ${SIMULATOR} (" < <(xcrun simctl list devices available); then
